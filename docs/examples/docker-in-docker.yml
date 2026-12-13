@@ -1,0 +1,52 @@
+## A Docker of its own for the jobs, instead of the one of your computer: see docs/security.md.
+## To use it, add this line to the .env of an environment, and follow the steps in docs/security.md:
+##
+##     COMPOSE_FILE=docker-compose.yml:../docs/examples/docker-in-docker.yml
+
+services:
+    docker:
+        image: aljazmc/actions-debian:13.8-20261212@sha256:189699bf0ac042d4cbe827c9dfc80d90bc55bab9af4757d28d9e35db12be9514
+        ## the group 1000 is the one of the runner, so it may use the socket
+        command:
+            - bash
+            - -euc
+            - |
+                ## cgroups with limits may not hold processes themselves, so these move one level down
+                mkdir -p /sys/fs/cgroup/init
+                xargs -rn1 < /sys/fs/cgroup/cgroup.procs > /sys/fs/cgroup/init/cgroup.procs 2> /dev/null || true
+                sed 's/ / +/g; s/^/+/' /sys/fs/cgroup/cgroup.controllers > /sys/fs/cgroup/cgroup.subtree_control
+                rm -f /run/inner/docker.pid
+                exec dockerd --host unix:///run/inner/docker.sock --group 1000 --pidfile /run/inner/docker.pid
+        user: root
+        ## Docker needs this to start containers, so a job that breaks out of its container is still root
+        privileged: true
+        restart: unless-stopped
+        init: true
+        volumes:
+            - docker:/var/lib/docker
+            - socket:/run/inner
+            ## the volume that the deploy job mounts is one of the inner Docker: make it the website
+            - site:/var/lib/docker/volumes/${COMPOSE_PROJECT_NAME}_site/_data
+        healthcheck:
+            test: docker --host unix:///run/inner/docker.sock info
+            interval: 30s
+            start_period: 1m
+            start_interval: 1s
+
+    runner:
+        depends_on:
+            docker:
+                condition: service_healthy
+        environment:
+            DOCKER_HOST: unix:///run/inner/docker.sock
+            ## "host" is the container `docker`, which is in the network of the forge
+            NETWORK: host
+        ## instead of the volumes in docker-compose.yml, so without the socket of your Docker
+        volumes: !override
+            - runner:/data
+            - credentials:/credentials:ro
+            - socket:/run/inner
+
+volumes:
+    docker:
+    socket:
