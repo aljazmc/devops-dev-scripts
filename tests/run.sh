@@ -11,8 +11,8 @@ MODEL=libreoffice ## the other environments have copies of its files
 GAMES_MODEL=heaps ## and the one for games copies of these
 GAMES=(godot)
 WEB_MODEL=lamp ## and the one for websites copies of these
-WEB=(django drupal laravel wordpress)
-PHP=(drupal laravel wordpress) ## those of them with the same toolbox
+WEB=(django drupal joomla laravel wordpress)
+PHP=(drupal joomla laravel wordpress) ## those of them with the same toolbox
 
 ## what every environment has the same, but for its names, ports, formats and the image of its software
 SHARED=(
