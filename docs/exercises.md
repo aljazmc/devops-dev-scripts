@@ -44,13 +44,29 @@ They go from easy to hard. Each says where to look if you are stuck.
 12. **Remember too much.** Add `restore-keys: build-` to the cache, change the colour of
     something, and look at the website. Explain what you see.
 
+## Games
+
+These are for `heaps-dev` and `godot-dev`; [games](games.md) has the background.
+
+13. **Break it where no compiler looks.** In `godot-dev`, add `get_node("Basket").show()` to
+    `_ready` in `main.gd`. The export works. Which check finds it? Then comment out the first
+    of the two starts in `linux()` of `ci/play.py`, and try again.
+14. **Make Windows different.** Draw something only there: `OS.get_name() == "Windows"` in
+    Godot, `Sys.systemName() == "Windows"` in Haxe. How small can it be before
+    `ci/play.py windows` accepts it?
+15. **Play in the CI.** Add `xdotool` to the toolbox, and let `ci/play.py` press Space and
+    hold an arrow key. Did the basket move? Chance is in the way: find out how to take it
+    away for a test.
+16. **Save space.** The Godot build for macOS is 150 MB, as the `.dmg` isn't compressed. Build
+    a `.zip` instead, and change what else depends on it. What does the player lose?
+
 ## Changing the ground
 
-13. **Isolate the jobs** with [Docker in
+17. **Isolate the jobs** with [Docker in
     Docker](security.md#more-isolation-docker-in-docker), and run the probe again.
-14. **Lose everything.** Make a [backup](recipes.md#back-up-and-restore), run `clean`, and
+18. **Lose everything.** Make a [backup](recipes.md#back-up-and-restore), run `clean`, and
     get it back. How long did it take?
-15. **Add a second runner** on another computer, for jobs with a graphics card. What has to
+19. **Add a second runner** on another computer, for jobs with a graphics card. What has to
     change so that it reaches the forge, and how does a job find it? *(Tip: labels.)*
-16. **Move.** Take the project to [Woodpecker](alternatives.md#ci) or GitHub. Count the
+20. **Move.** Take the project to [Woodpecker](alternatives.md#ci) or GitHub. Count the
     lines you had to change, and the ones you didn't.

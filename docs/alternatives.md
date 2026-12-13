@@ -8,6 +8,8 @@ only images of [hub.docker.com/u/aljazmc](https://hub.docker.com/u/aljazmc).
   [Orchestration](#orchestration) · [Artifacts and packages](#artifacts-and-packages) ·
   [Deployment](#deployment) · [Tests](#tests) · [Updates](#updates) · [Monitoring](#monitoring)
 
+For games, there are [more](games.md#alternatives).
+
 ## Forge
 
 **Chosen: Forgejo.** One program of about 100 MB with everything built in: git, reviews,
@@ -87,7 +89,7 @@ you and for the CI.
 
 ### Debian or Alpine
 
-Every software has both variants here. The toolboxes use **Debian**: the official builds of
+Every software but Heaps and Godot has both variants here. The toolboxes use **Debian**: the official builds of
 Node.js need its C library, glibc. **Alpine** is smaller, and often has newer programs. Its
 other C library, musl, is the usual suspect if something behaves strangely there.
 

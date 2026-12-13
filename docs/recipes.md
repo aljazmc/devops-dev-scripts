@@ -2,7 +2,8 @@
 
 Examples to copy. They are for `libreoffice-dev`; in the others, change the names and the
 formats. Run the commands in the directory of the environment, and put changes of the
-repository on a branch, as in [your first change](first-change.md).
+repository on a branch, as in [your first change](first-change.md). The ones for games are
+[on their own page](games.md#recipes).
 
 - [Protect `main`](#protect-main)
 - [Use a secret](#use-a-secret)

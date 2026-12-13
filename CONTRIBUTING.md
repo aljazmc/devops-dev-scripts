@@ -12,7 +12,7 @@ documentation lost you, or you know a better way, your help is welcome.
 
 ## Making a change
 
-1. Create a branch from `main`, named after the change, such as `feat/godot-dev`.
+1. Create a branch from `main`, named after the change, such as `feat/krita-dev`.
 2. Make **one change**. Two fixes are two pull requests.
 3. Try it:
 
@@ -21,7 +21,7 @@ documentation lost you, or you know a better way, your help is welcome.
    tests/smoke.sh libreoffice-dev   # starts the environment from nothing, runs its CI, removes it
    ```
 
-   `tests/smoke.sh` without a name tries all five, which takes about ten minutes. It
+   `tests/smoke.sh` without a name tries all seven, which takes about a quarter of an hour. It
    refuses to touch an environment that you are using.
 
 4. Commit it as described in [Commits](#commits), and open a pull request against `main`.
@@ -34,7 +34,8 @@ documentation lost you, or you know a better way, your help is welcome.
 - **The shared files are the same everywhere.** Every environment stands on its own, so
   `project.sh`, `docker-compose.yml`, `images/` and `ci/` are copies. Change
   `libreoffice-dev` first, then the others: `tests/run.sh` compares them, but for names,
-  ports and formats.
+  ports and formats. For games, `ci/` and a few more files are others, and `heaps-dev` is
+  the one to change first.
 - **What the CI runs, people can run.** Logic belongs in `ci/`, not in the YAML.
 - **ShellCheck and Ruff report nothing.** Fix what they find; don't silence it. If
   ShellCheck is wrong, disable that one check on that one line, with a comment that says
@@ -51,7 +52,8 @@ documentation lost you, or you know a better way, your help is welcome.
 
 ## Adding an environment
 
-1. Copy `libreoffice-dev` to `<software>-dev`, and replace the name everywhere.
+1. Copy `libreoffice-dev` to `<software>-dev`, and replace the name everywhere. For a game
+   engine, copy `heaps-dev`, and add the name to `GAMES` in `tests/run.sh`.
 2. Set the image of the software in `images/toolbox.Dockerfile`, and free ports and
    formats at the top of `project.sh`.
 3. Make a small project in `template/scripts/`, with two or three exporters. Its CI should
@@ -73,7 +75,7 @@ at most 72 characters:
 
 | Type | For | Example |
 | --- | --- | --- |
-| `feat` | a new environment or ability | `feat: add godot dev environment` |
+| `feat` | a new environment or ability | `feat: add krita dev environment` |
 | `fix` | something that was broken | `fix: wait for the runner before the first push` |
 | `docs` | only documentation | `docs: explain how to add a second runner` |
 | `test` | only the tests | `test: compare the workflows too` |

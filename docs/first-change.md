@@ -1,7 +1,8 @@
 # Your first change
 
 One change, all the way: from an idea to a release. It takes about a quarter of an hour.
-The example is `libreoffice-dev`; in the others only the names differ.
+The example is `libreoffice-dev`; in the others only the names differ. In those for games, a
+project is a folder in `games/` instead of `scripts/`.
 
 ```sh
 cd libreoffice-dev

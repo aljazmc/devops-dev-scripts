@@ -21,7 +21,8 @@ flowchart LR
 | `runner` | the same | takes jobs from the forge and starts a container for each |
 | `site` | `aljazmc/actions-alpine` | serves the website |
 | `toolbox` | `aljazmc/<software>-debian` with git and Node.js | runs your commands, for as long as they take |
-| jobs | the toolbox, or `aljazmc/actions-debian` | run the steps of a workflow |
+| `wine`, for games only | `aljazmc/wine-debian` with git and Node.js | starts the Windows builds in `./project.sh check` |
+| jobs | the toolbox, the image of `wine`, or `aljazmc/actions-debian` | run the steps of a workflow |
 
 [`docker-compose.yml`](../libreoffice-dev/docker-compose.yml) describes all of them, and
 [`project.sh`](../libreoffice-dev/project.sh) saves you from typing the long commands.
@@ -38,6 +39,9 @@ what is missing:
   curl from Debian, and copies Node.js from `aljazmc/actions-debian`. The software images
   have neither, but the usual actions, such as `actions/checkout`, are programs for
   Node.js and call git.
+
+The environments for games add a third, and their toolboxes are made of
+[three images](games.md#how-one-linux-computer-builds-for-all), one for each system.
 
 Few sources are easier to trust and to update than many. The price: these are packages of
 a distribution, so a new version of Forgejo comes when Alpine has it.
@@ -68,6 +72,10 @@ a distribution, so a new version of Forgejo comes when Alpine has it.
 
 "It works on my machine" means that the machines differ. Here they don't: `./project.sh
 check` and the job run the same scripts in the same image.
+
+The environments for games have two images: Wine is twice as big as all the rest, and only
+one check needs it. The rule holds all the same, as `check` uses both as well. Docker
+Compose finds the second one in `docker-compose.override.yml`, which it reads by itself.
 
 ### Scripts in `ci/`, not in the YAML
 
@@ -108,7 +116,7 @@ Blender renders a scene without a light happily, and exits with 0: the picture i
 LibreOffice and Inkscape exit with 0 even if an export fails. So
 [`tests/test_exports.py`](../libreoffice-dev/template/tests/test_exports.py) looks at the
 result: does the PDF have the pages its name promises, and its fonts? Is there more than
-one colour? Is there sound?
+one colour? Is there sound? Of [games](games.md#how-the-builds-are-tested), it starts them.
 
 ### One address, inside and outside
 

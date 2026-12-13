@@ -53,6 +53,9 @@ the capabilities `cb`, which is not many. A privileged container would have `1ff
 - **Every workflow can deploy.** The rule "only from `main`" is in `ci.yml`, and a branch
   may change that file. Review changes of workflows like changes of passwords.
 - **Jobs reach the internet and the forge**, as they download actions.
+- **`./desktop.sh` shares your screen**, in the environments for games. A program in that
+  container can read your keys and see your windows, as with X11 outside of one. It is for
+  your own game and editor. Jobs never get the screen; they draw on one in memory.
 - **The connection is not encrypted.** For one computer that's fine. For more, put a proxy
   with TLS in front.
 
@@ -72,6 +75,11 @@ echo 'COMPOSE_FILE=docker-compose.yml:../docs/examples/docker-in-docker.yml' >> 
 docker save libreoffice-dev/toolbox |
     docker compose exec -T docker docker --host unix:///run/inner/docker.sock load
 ```
+
+In `heaps-dev` and `godot-dev`, write
+`COMPOSE_FILE=docker-compose.yml:docker-compose.override.yml:../docs/examples/docker-in-docker.yml`
+instead, as Docker Compose reads the override by itself only if you name no files. Hand
+over the image `wine` too.
 
 It isn't simply better:
 
