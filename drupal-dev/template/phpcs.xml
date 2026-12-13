@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<ruleset name="project">
+    <file>bin</file>
+    <file>tests</file>
+    <file>web/modules/custom</file>
+    <file>web/sites/default/settings.php</file>
+    <arg name="extensions" value="php,module,install,theme,yml"/>
+    <rule ref="Drupal"/>
+    <rule ref="DrupalPractice"/>
+    <!-- the tests are no class of a module, which would get its services handed in -->
+    <rule ref="DrupalPractice.Objects.GlobalDrupal">
+        <exclude-pattern>tests/*</exclude-pattern>
+    </rule>
+</ruleset>

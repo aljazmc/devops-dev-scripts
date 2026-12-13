@@ -1,0 +1,4 @@
+page:
+  css:
+    theme:
+      css/guestbook.css: {}

@@ -1,0 +1,18 @@
+## packages with Drupal itself, uploads, and what the CI makes
+/.cache/
+/.phpunit.cache/
+/.ruff_cache/
+/build/
+/vendor/
+/config/sync/.htaccess
+/web/*
+!/web/modules/
+!/web/sites/
+!/web/themes/
+/web/modules/contrib/
+/web/sites/*
+!/web/sites/default/
+/web/sites/default/*
+!/web/sites/default/settings.php
+/web/themes/*
+!/web/themes/custom/

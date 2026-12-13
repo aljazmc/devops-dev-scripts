@@ -1,0 +1,78 @@
+## Checks every change, and deploys main to the website. The same commands run on your
+## side with ./project.sh check.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+## a newer push makes the run of the older one pointless
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: toolbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      ## downloads of packages, and nothing that was built: so an older cache is welcome
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache
+          key: packages-${{ hashFiles('composer.lock', 'package-lock.json', 'requirements*.txt', 'ci/app.sh') }}
+          restore-keys: packages-
+      - run: ci/lint.sh
+      - name: Check the commit messages
+        if: github.event_name == 'pull_request'
+        run: ci/commits.sh "${{ github.event.pull_request.base.sha }}"
+
+  test:
+    needs: lint
+    runs-on: toolbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache
+          key: packages-${{ hashFiles('composer.lock', 'package-lock.json', 'requirements*.txt', 'ci/app.sh') }}
+          restore-keys: packages-
+      - run: ci/build.sh test
+
+  ## packs the website once. What is tested here is what deploy gets, bit for bit.
+  release:
+    needs: lint
+    runs-on: toolbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache
+          key: packages-${{ hashFiles('composer.lock', 'package-lock.json', 'requirements*.txt', 'ci/app.sh') }}
+          restore-keys: packages-
+      - run: ci/build.sh release
+      - uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
+        with:
+          name: site
+          path: build
+          retention-days: 7
+
+  deploy:
+    needs: [test, release]
+    if: github.ref == 'refs/heads/main'
+    runs-on: toolbox
+    container:
+      image: drupal-dev/toolbox
+      volumes:
+        - drupal-dev_site:/site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: forgejo/download-artifact@1314311ddb542af343a82d478ac786ceada4143a # v5
+        with:
+          name: site
+          path: build
+      - run: ci/deploy.sh build/site.tar.gz /site

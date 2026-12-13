@@ -1,0 +1,61 @@
+{
+    "name": "dev/drupal-site",
+    "description": "A guestbook made with Drupal",
+    "type": "project",
+    "license": "MIT",
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://packages.drupal.org/8"
+        }
+    ],
+    "require": {
+        "php": ">=8.5",
+        "chi-teck/drupal-code-generator": "^4@dev",
+        "composer/installers": "^2.3",
+        "drupal/core-composer-scaffold": "~12.0.0",
+        "drupal/core-recommended": "~12.0.0",
+        "drush/drush": "^15.0@RC"
+    },
+    "config": {
+        "allow-plugins": {
+            "composer/installers": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "drupal/core-composer-scaffold": true,
+            "symfony/runtime": true
+        },
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    },
+    "extra": {
+        "drupal-scaffold": {
+            "locations": {
+                "web-root": "web/"
+            },
+            "file-mapping": {
+                "[project-root]/.editorconfig": false,
+                "[project-root]/.gitattributes": false,
+                "[project-root]/recipes/README.txt": false,
+                "[web-root]/modules/README.txt": false
+            },
+            "gitignore": false
+        },
+        "installer-paths": {
+            "web/core": [
+                "type:drupal-core"
+            ],
+            "web/modules/contrib/{$name}": [
+                "type:drupal-module"
+            ],
+            "web/themes/contrib/{$name}": [
+                "type:drupal-theme"
+            ]
+        }
+    },
+    "require-dev": {
+        "drupal/coder": "^9.0",
+        "phpunit/phpunit": "^12.5"
+    }
+}

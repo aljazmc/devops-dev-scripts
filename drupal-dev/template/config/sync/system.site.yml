@@ -1,0 +1,14 @@
+_core:
+  default_config_hash: z5BsBzb3kCImKtg0mI-4meZ3rMj0gKf28dYRgN0Adug
+langcode: en
+uuid: 48c5e15f-0f98-4efb-a7ab-b8766840e7af
+name: Guestbook
+mail: dev@example.com
+slogan: ''
+page:
+  403: ''
+  404: ''
+  front: /guestbook
+weight_select_max: 100
+default_langcode: en
+mail_notification: null

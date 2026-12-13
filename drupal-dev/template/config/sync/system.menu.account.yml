@@ -1,0 +1,10 @@
+uuid: 16910868-9e0b-4201-a48a-e918276440da
+langcode: en
+status: true
+dependencies: {}
+_core:
+  default_config_hash: M_Bh81osDyUQ4wV0GgU_NdBNqkzM87sLxjaCdFj9mnw
+id: account
+label: 'User account menu'
+description: 'Links related to the active user account'
+locked: true

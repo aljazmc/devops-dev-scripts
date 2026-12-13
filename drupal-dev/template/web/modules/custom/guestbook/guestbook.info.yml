@@ -1,0 +1,5 @@
+name: Guestbook
+type: module
+description: A guestbook on one page.
+package: Custom
+core_version_requirement: ^12

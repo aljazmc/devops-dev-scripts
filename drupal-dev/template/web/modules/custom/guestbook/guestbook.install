@@ -1,0 +1,27 @@
+<?php
+
+/**
+ * @file
+ * The table of the guestbook.
+ *
+ * A change of it needs a function guestbook_update_11001() for the websites
+ * that have the table already. The deployment runs it.
+ */
+
+/**
+ * Implements hook_schema().
+ */
+function guestbook_schema(): array {
+  return [
+    'guestbook' => [
+      'description' => 'The messages of the guestbook.',
+      'fields' => [
+        'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+        'name' => ['type' => 'varchar', 'length' => 50, 'not null' => TRUE],
+        'message' => ['type' => 'varchar', 'length' => 280, 'not null' => TRUE],
+        'created' => ['type' => 'int', 'size' => 'big', 'not null' => TRUE],
+      ],
+      'primary key' => ['id'],
+    ],
+  ];
+}
