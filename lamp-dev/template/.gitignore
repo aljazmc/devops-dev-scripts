@@ -1,0 +1,6 @@
+## packages, and what the CI makes
+/.cache/
+/.phpunit.cache/
+/.ruff_cache/
+/build/
+/vendor/
