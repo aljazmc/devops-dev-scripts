@@ -92,14 +92,21 @@ ENV
 
 }
 
-toolbox() {
+container() {
 
-    ## runs a command in the toolbox, in workspace/$REPO
-    local options=()
+    ## container <service> <command>...: runs a command in workspace/$REPO
+    local service=$1 options=()
+    shift
     [[ -t 0 && -t 1 ]] || options=(--no-TTY)
     ## Docker would create a directory that is missing, and as root
     [[ ! -d workspace/$REPO ]] || options+=(--workdir "/workspace/$REPO")
-    compose --profile toolbox run --rm --no-deps "${options[@]}" toolbox "$@"
+    compose --profile toolbox run --rm --no-deps "${options[@]}" "$service" "$@"
+
+}
+
+toolbox() {
+
+    container toolbox "$@"
 
 }
 
@@ -288,6 +295,8 @@ check() {
     ## the same as the workflow ci, before you push
     repository
     toolbox bash -euc "ci/lint.sh; ci/build.sh '${1:-$CHECK_FORMATS}' origin/main" < /dev/null
+    ## the environments for games have an image with Wine, to start the Windows builds
+    [[ ! -f images/wine.Dockerfile ]] || container wine python3 ci/play.py windows < /dev/null
 
 }
 
@@ -327,7 +336,8 @@ clean() {
     compose --profile toolbox down --volumes --rmi local --remove-orphans
     ## Compose leaves a volume that it didn't create, such as the one of a restored backup
     docker volume rm --force "$ENVIRONMENT"_{forge,runner,credentials,site} > /dev/null
-    docker image rm "$ENVIRONMENT/forge" "$ENVIRONMENT/toolbox" > /dev/null 2>&1 || true
+    docker image ls --format '{{.Repository}}:{{.Tag}}' "$ENVIRONMENT/*" \
+        | xargs --no-run-if-empty docker image rm > /dev/null 2>&1 || true
 
     generated | xargs -I {} rm -rf {}
 
