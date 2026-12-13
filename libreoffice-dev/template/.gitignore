@@ -1,0 +1,5 @@
+## exports
+build/
+odf/
+__pycache__/
+.ruff_cache/
