@@ -1,0 +1,10 @@
+## packages, and what the CI makes
+/.cache/
+/.env
+/.phpunit.cache/
+/.ruff_cache/
+/build/
+/node_modules/
+/public/build/
+/public/hot
+/vendor/
