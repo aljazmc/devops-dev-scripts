@@ -1,0 +1,5 @@
+## exports
+build/
+xcf/
+__pycache__/
+.ruff_cache/

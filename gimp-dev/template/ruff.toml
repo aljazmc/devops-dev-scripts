@@ -1,0 +1,15 @@
+# Ruff's defaults, minus the style rules these scripts break on purpose
+src = ["scripts"]
+
+[lint]
+ignore = [
+    "C408",    # dict(key=value) reads like the keyword settings it holds
+    "ISC004",  # long text in lists is split over lines without parentheses
+    "RUF059",  # unpacking names every part, even the ones not used
+]
+
+[lint.per-file-ignores]
+# GIMP's bindings must pick their version with gi.require_version() before
+# they are imported from gi.repository
+"scripts/*.py" = ["E402"]
+"scripts/*/*.py" = ["E402"]
