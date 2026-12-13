@@ -1,0 +1,4 @@
+{% for field in form %}
+    {% for error in field.errors %}<p role="alert">{{ field.label }}: {{ error }}</p>{% endfor %}
+    <label>{{ field.label }} {{ field }}</label>
+{% endfor %}

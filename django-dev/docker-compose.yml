@@ -1,0 +1,115 @@
+## ./project.sh writes the variables into .env and runs this file. Every image is
+## one of hub.docker.com/u/aljazmc, or built from them in images/.
+
+name: django-dev
+
+services:
+    ## git hosting, pull requests, releases, and the pages of the CI
+    forge:
+        image: &forge django-dev/forge
+        build:
+            context: images
+            dockerfile: forge.Dockerfile
+            provenance: false
+        command: forge.sh
+        restart: unless-stopped
+        init: true
+        environment:
+            ENVIRONMENT: django-dev
+            ## one address for your browser and for the jobs, as Forgejo hands it out to both: the name is
+            ## an alias below, and the port the same inside and outside
+            FORGE_ADDRESS: http://django-dev.localhost:${FORGE_PORT}/
+            FORGE_PORT: ${FORGE_PORT}
+            FORGE_USER: ${FORGE_USER}
+            FORGE_PASSWORD: ${FORGE_PASSWORD}
+        ports:
+            - 127.0.0.1:${FORGE_PORT}:${FORGE_PORT}
+        networks:
+            default:
+                aliases: [django-dev.localhost]
+        volumes:
+            - forge:/data
+            - credentials:/credentials
+        security_opt: [no-new-privileges]
+        cap_drop: [ALL]
+        healthcheck:
+            test: curl --fail --silent --output /dev/null http://localhost:${FORGE_PORT}/api/healthz
+            interval: 30s
+            start_period: 2m
+            start_interval: 1s
+
+    ## starts a container for each job; it holds the socket of Docker, the jobs don't
+    runner:
+        image: *forge
+        command: runner.sh
+        restart: unless-stopped
+        init: true
+        stop_grace_period: 40s
+        depends_on:
+            forge:
+                condition: service_healthy
+        environment:
+            ACTIONS_IMAGE: aljazmc/actions-debian:13.8-20261212@sha256:189699bf0ac042d4cbe827c9dfc80d90bc55bab9af4757d28d9e35db12be9514
+            TOOLBOX_IMAGE: django-dev/toolbox
+            FORGE_URL: http://forge:${FORGE_PORT}
+            NETWORK: django-dev_default
+            SITE_VOLUME: django-dev_site
+            RUNNER_CAPACITY: ${RUNNER_CAPACITY}
+            JOB_MEMORY: ${JOB_MEMORY}
+            JOB_CPUS: ${JOB_CPUS}
+        group_add:
+            - ${DOCKER_GID}
+        volumes:
+            - runner:/data
+            - credentials:/credentials:ro
+            - /var/run/docker.sock:/var/run/docker.sock
+        security_opt: [no-new-privileges]
+        cap_drop: [ALL]
+
+    ## the website that the CI deploys from main
+    site:
+        image: aljazmc/actions-alpine:3.25.0-20261212@sha256:14e81f632b5a6d7c4c470753fd5ba60633081ae6cc7e6577c6157a6e23025dbb
+        command: python3 -m http.server --directory /site 8000
+        restart: unless-stopped
+        init: true
+        ports:
+            - 127.0.0.1:${SITE_PORT}:8000
+        volumes:
+            - site:/site:ro
+        security_opt: [no-new-privileges]
+        cap_drop: [ALL]
+
+    ## where you work: ./project.sh shell, run, git and check start it for one command
+    toolbox:
+        image: django-dev/toolbox
+        build:
+            context: images
+            dockerfile: toolbox.Dockerfile
+            provenance: false
+        profiles: [toolbox]
+        init: true
+        user: ${PROJECT_UID}:${PROJECT_GID}
+        working_dir: /workspace
+        environment:
+            HOME: /home/dev
+            FORGE_URL: http://forge:${FORGE_PORT}
+            FORGE_USER: ${FORGE_USER}
+            FORGE_PASSWORD: ${FORGE_PASSWORD}
+            GIT_AUTHOR_NAME: ${GIT_NAME}
+            GIT_AUTHOR_EMAIL: ${GIT_EMAIL}
+            GIT_COMMITTER_NAME: ${GIT_NAME}
+            GIT_COMMITTER_EMAIL: ${GIT_EMAIL}
+            ## git takes every name that ends in .localhost for this container, so it needs the other name
+            GIT_CONFIG_COUNT: 1
+            GIT_CONFIG_KEY_0: url.http://forge:${FORGE_PORT}/.insteadOf
+            GIT_CONFIG_VALUE_0: http://django-dev.localhost:${FORGE_PORT}/
+        tmpfs:
+            - /home/dev:mode=1777,exec
+        volumes:
+            - ./workspace:/workspace
+
+volumes:
+    forge:
+    runner:
+    credentials:
+    site:

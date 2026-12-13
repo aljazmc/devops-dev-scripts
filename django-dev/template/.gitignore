@@ -1,0 +1,8 @@
+## packages, and what the CI makes
+/.cache/
+/.ruff_cache/
+/.venv/
+/build/
+/packages/
+/static/
+__pycache__/

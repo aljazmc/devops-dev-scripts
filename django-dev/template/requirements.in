@@ -1,0 +1,7 @@
+## what the website needs. requirements.txt is made of it, with the packages of these and their hashes:
+##
+##     ./project.sh run ci/lock.sh
+django==6.1.4
+gunicorn==27.0.1
+psycopg[binary]==3.3.10
+whitenoise==6.12.0

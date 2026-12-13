@@ -1,0 +1,26 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Guestbook</title>
+    <link rel="stylesheet" href="{% static 'guestbook/style.css' %}">
+</head>
+<body>
+    <main>
+        <h1>Guestbook</h1>
+        <form method="post" action="{% url 'guestbook' %}">
+            {% csrf_token %}
+            {{ form }}
+            <button>Send</button>
+        </form>
+        {% for entry in entries %}
+            <article>
+                <p>{{ entry.message }}</p>
+                <footer>{{ entry.name }}, <time>{{ entry.created_at|date:"Y-m-d H:i:s" }}</time></footer>
+            </article>
+        {% endfor %}
+    </main>
+    <footer>Deployed from {{ version }}</footer>
+</body>
+</html>
