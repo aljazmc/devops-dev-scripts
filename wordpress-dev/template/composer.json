@@ -1,0 +1,53 @@
+{
+    "name": "dev/wordpress-site",
+    "description": "A guestbook made with WordPress",
+    "type": "project",
+    "license": "MIT",
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://repo.wp-packages.org",
+            "only": [
+                "wp-plugin/*",
+                "wp-theme/*"
+            ]
+        }
+    ],
+    "require": {
+        "php": ">=8.5",
+        "composer/installers": "^2.3",
+        "roots/wordpress": "^7.2",
+        "wp-cli/wp-cli-bundle": "^3.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "roots/wordpress-core-installer": true,
+            "composer/installers": true
+        },
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    },
+    "extra": {
+        "wordpress-install-dir": "web/wp",
+        "installer-paths": {
+            "web/content/plugins/{$name}/": [
+                "type:wordpress-plugin"
+            ],
+            "web/content/themes/{$name}/": [
+                "type:wordpress-theme"
+            ]
+        }
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.5",
+        "wp-coding-standards/wpcs": "^3.4"
+    }
+}

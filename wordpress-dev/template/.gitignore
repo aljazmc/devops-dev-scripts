@@ -1,0 +1,15 @@
+## packages with WordPress itself, uploads, and what the CI makes
+/.cache/
+/.phpunit.cache/
+/.ruff_cache/
+/build/
+/vendor/
+/web/content/languages/
+## plugins and themes of others come with Composer: name your own here
+/web/content/plugins/*
+!/web/content/plugins/guestbook/
+/web/content/themes/*
+!/web/content/themes/guestbook/
+/web/content/upgrade/
+/web/content/uploads
+/web/wp/

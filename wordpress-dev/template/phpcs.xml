@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<ruleset name="project">
+    <file>web/index.php</file>
+    <file>web/wp-config.php</file>
+    <file>web/content/plugins/guestbook</file>
+    <file>web/content/themes/guestbook</file>
+    <arg name="extensions" value="php"/>
+    <rule ref="WordPress">
+        <!-- PHP has had these for a long time -->
+        <exclude name="Universal.Operators.DisallowShortTernary"/>
+    </rule>
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+        <properties>
+            <property name="prefixes" type="array">
+                <element value="guestbook"/>
+            </property>
+        </properties>
+    </rule>
+    <!-- the file of settings has to set a global variable of WordPress -->
+    <rule ref="WordPress.WP.GlobalVariablesOverride">
+        <exclude-pattern>web/wp-config.php</exclude-pattern>
+    </rule>
+    <!-- these are the names that WordPress reads -->
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound">
+        <exclude-pattern>web/*.php</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound">
+        <exclude-pattern>web/*.php</exclude-pattern>
+    </rule>
+</ruleset>

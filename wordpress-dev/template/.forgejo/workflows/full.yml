@@ -1,0 +1,22 @@
+## Every Monday and whenever you start it: looks for known holes in the packages, and runs all
+## tests without a cache. Your code may be the same as last week; what is known about it isn't.
+name: full
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: toolbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: ci/app.sh install
+      - run: ci/app.sh audit
+
+  build:
+    runs-on: toolbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: ci/build.sh test,release

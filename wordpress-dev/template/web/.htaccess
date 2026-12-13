@@ -1,0 +1,8 @@
+RewriteEngine On
+## no PHP from the directory that people upload to
+RewriteRule ^content/uploads/.*\.php$ - [F,NC]
+## every address that isn't a file goes to WordPress
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
