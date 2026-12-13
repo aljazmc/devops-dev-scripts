@@ -1,0 +1,6 @@
+# The tests of the rules, run by Haxe itself: no Heaps, no window, done in a second
+--class-path src
+--class-path tests
+--library utest
+--main TestRules
+--interp

@@ -1,0 +1,18 @@
+## Builds every game for every system, every Monday and whenever you start it. The ci
+## builds only what changed, so this finds what it doesn't see.
+name: full
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: toolbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: ./project.sh all test
+      - run: ./project.sh all all
+      - run: python3 -m unittest -v tests/test_exports.py
+      - run: python3 ci/play.py linux

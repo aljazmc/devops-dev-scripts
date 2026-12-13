@@ -1,0 +1,8 @@
+# The game as bytecode of HashLink. project.sh says where it goes, with --hl, as each system needs its own.
+--class-path src
+--library format
+--library heaps
+--library hlsdl
+--define windowTitle=Stars
+--define windowSize=960x540
+--main Main

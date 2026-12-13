@@ -1,0 +1,21 @@
+## What an environment for games has on top of docker-compose.yml. Docker Compose reads this file by
+## itself, unless COMPOSE_FILE in .env names others: then add it there.
+
+services:
+    ## starts the Windows builds: ./project.sh check runs it for one command, and the CI in a job
+    wine:
+        image: heaps-dev/wine
+        build:
+            context: images
+            dockerfile: wine.Dockerfile
+            provenance: false
+        profiles: [toolbox]
+        init: true
+        user: ${PROJECT_UID}:${PROJECT_GID}
+        working_dir: /workspace
+        environment:
+            HOME: /home/dev
+        tmpfs:
+            - /home/dev:mode=1777,exec
+        volumes:
+            - ./workspace:/workspace
