@@ -2,7 +2,8 @@
 
 One change, all the way: from an idea to a release. It takes about a quarter of an hour.
 The example is `libreoffice-dev`; in the others only the names differ. In those for games, a
-project is a folder in `games/` instead of `scripts/`.
+project is a folder in `games/` instead of `scripts/`. For websites, read
+[their example](websites.md#a-change-with-a-database) instead of steps 2 to 6.
 
 ```sh
 cd libreoffice-dev

@@ -3,7 +3,8 @@
 Examples to copy. They are for `libreoffice-dev`; in the others, change the names and the
 formats. Run the commands in the directory of the environment, and put changes of the
 repository on a branch, as in [your first change](first-change.md). The ones for games are
-[on their own page](games.md#recipes).
+[on their own page](games.md#recipes), and so are those for
+[websites](websites.md).
 
 - [Protect `main`](#protect-main)
 - [Use a secret](#use-a-secret)
@@ -213,6 +214,8 @@ docker run --rm --user root --volume libreoffice-dev_forge:/data \
 Docker Compose warns that it didn't create the volume, which is true and harmless. `start`
 clones your repository from the forge again. On another computer, correct the last three
 lines of `.env`, as your user may have other numbers there.
+
+Websites have a database as well, with [a backup of its own](websites.md#backups).
 
 A backup that was never restored is a hope. Try it once.
 

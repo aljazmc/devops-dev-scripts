@@ -1,13 +1,14 @@
 # devops-dev-scripts
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Environments](https://img.shields.io/badge/environments-7-0a7bbb)](#environments)
+[![Environments](https://img.shields.io/badge/environments-12-0a7bbb)](#environments)
 [![Images: aljazmc](https://img.shields.io/badge/images-hub.docker.com%2Fu%2Faljazmc-2496ed?logo=docker&logoColor=white)](https://hub.docker.com/u/aljazmc)
 [![CI: self-hosted](https://img.shields.io/badge/CI-self--hosted%20Forgejo-ff6600?logo=forgejo&logoColor=white)](https://forgejo.org/)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](CONTRIBUTING.md#commits)
 
 **A whole DevOps setup on your own computer, one command each.** Pick Blender, GIMP,
-Inkscape, FluidSynth, LibreOffice, Heaps or Godot. `./project.sh start` gives you a git server with
+Inkscape, FluidSynth, LibreOffice, Heaps, Godot, PHP, Django, Drupal, Laravel or WordPress.
+`./project.sh start` gives you a git server with
 pull requests, a CI runner that builds and tests every change, releases, and a website
 that is deployed from `main`. Everything runs in Docker, and nothing leaves your computer.
 
@@ -19,6 +20,8 @@ The projects are pictures, scenes, music and documents made by scripts, as in
 [libreoffice-scripts](https://github.com/aljazmc/libreoffice-scripts). You can start from
 a small example, or [import](#your-own-repository) one of those. Two environments make
 [games](docs/games.md), and build them for Linux, Windows and macOS on your Linux computer.
+Five make [websites](docs/websites.md) with a database, and deploy them with migrations,
+backups and a way back.
 
 This is an experimental repository, for learning: it is small enough to read in an
 evening, and the [documentation](#documentation) explains the decisions and what else you
@@ -46,7 +49,8 @@ Then make [your first change](docs/first-change.md), from a branch to a release.
   plugin `docker compose` 2.24.4 or newer, running
 - 4 GB of free memory for one environment
 - about 6 GB of disk space for one environment, or 15 GB for the first five; about 12 GB
-  for one of those for games, or 15 GB for both, as they have Wine
+  for one of those for games, or 15 GB for both, as they have Wine; about 5 GB for one of
+  those for websites
 - for `heaps-dev`, an x86-64 processor
 
 Git, Python, the linters and the programs themselves are in the images. You don't have to
@@ -63,6 +67,11 @@ install any of them, not even git: `./project.sh git` has one.
 | [libreoffice-dev](libreoffice-dev/) | documents | http://libreoffice-dev.localhost:3005 | http://libreoffice-dev.localhost:8085 |
 | [heaps-dev](heaps-dev/) | games in Haxe, for Linux, Windows and macOS | http://heaps-dev.localhost:3006 | http://heaps-dev.localhost:8086 |
 | [godot-dev](godot-dev/) | games with an editor, for the same, and for arm64 | http://godot-dev.localhost:3007 | http://godot-dev.localhost:8087 |
+| [lamp-dev](lamp-dev/) | websites in plain PHP, with MariaDB | http://lamp-dev.localhost:3008 | http://lamp-dev.localhost:8088 |
+| [django-dev](django-dev/) | websites with Django and PostgreSQL | http://django-dev.localhost:3009 | http://django-dev.localhost:8089 |
+| [drupal-dev](drupal-dev/) | websites with Drupal 12 and MariaDB | http://drupal-dev.localhost:3010 | http://drupal-dev.localhost:8090 |
+| [laravel-dev](laravel-dev/) | websites with Laravel and MariaDB | http://laravel-dev.localhost:3012 | http://laravel-dev.localhost:8092 |
+| [wordpress-dev](wordpress-dev/) | websites with WordPress and MariaDB | http://wordpress-dev.localhost:3013 | http://wordpress-dev.localhost:8093 |
 
 They work the same way and don't depend on each other, so learn one and you know all of
 them. They can run at the same time. The `README.md` of each tells what is special about
@@ -75,11 +84,12 @@ its software in a CI.
 | Version control and review | a [Forgejo](https://forgejo.org/) server, with pull requests |
 | The same environment for everyone | one image, the *toolbox*, for your work and for the CI |
 | Continuous integration | every pull request is linted, built and tested, see [`ci.yml`](libreoffice-dev/template/.forgejo/workflows/ci.yml) |
-| Tests of the results | the tests open the files and look for empty pages, silence and black pictures; games are started, for Windows in Wine |
+| Tests of the results | the tests open the files and look for empty pages, silence and black pictures; games are started, for Windows in Wine, and websites are used like a visitor does |
 | Early feedback | `./project.sh check` runs the same before you push, and git hooks check the commits |
 | Fast pipelines | only changed projects are built, formats in parallel, and results are cached |
 | Continuous delivery | a tag becomes a release with files, checksums and notes, see [`release.yml`](libreoffice-dev/template/.forgejo/workflows/release.yml) |
 | Continuous deployment | `main` goes to the website without a hand |
+| Safe changes of a database | a backup before every deployment, a try on another port, and the old release if it fails, see [websites](docs/websites.md#how-a-deployment-works) |
 | Scheduled checks | a full build of everything every Monday, see [`full.yml`](libreoffice-dev/template/.forgejo/workflows/full.yml) |
 | Everything as code | the servers, images, pipelines and settings are files in this repository |
 | Reproducible builds | images pinned by digest, actions by commit |
@@ -107,6 +117,9 @@ The environments for games have one more: `./desktop.sh <command>` runs a comman
 toolbox [with windows on your desktop](docs/games.md#on-your-desktop), such as a game or the
 editor of Godot.
 
+Those for websites have [`./site.sh`](docs/websites.md#the-parts), to go back to an older release, to back
+up the database, and to run a command on the dev site.
+
 Your repositories are in `workspace/`. Edit them with the editor you like: the files
 belong to you, not to root.
 
@@ -130,7 +143,8 @@ every command which repository you mean.
 The CI expects what the five repositories above have in common: `./project.sh <project>
 <format>` writes to `build/`, and a project is a folder `scripts/<name>/` with a script
 named after the part behind the last hyphen. For anything else, change the files in `ci/`.
-Games have [another way in](docs/games.md#one-that-you-have-already).
+Games have [another way in](docs/games.md#one-that-you-have-already), and so have
+[websites](docs/websites.md#your-own-website).
 
 ### Settings
 
@@ -143,6 +157,9 @@ Games have [another way in](docs/games.md#one-that-you-have-already).
 | `GIT_NAME`, `GIT_EMAIL` | the author of your commits |
 | `RUNNER_CAPACITY` | how many jobs run at once |
 | `JOB_MEMORY`, `JOB_CPUS` | what one job may use |
+| `DEV_PORT`, `ADMIN_PORT` | websites only: the ports of the dev site and of phpMyAdmin or Adminer |
+| `DEV_REPO` | websites only: the repository that the dev site shows |
+| `ADMIN_PASSWORD`, `PRODUCTION_PASSWORD`, `DEV_PASSWORD`, `APP_SECRET` | websites only: the passwords of the administrator and the two databases, and the key for sessions; used when the website is made |
 
 ## Documentation
 
@@ -151,6 +168,7 @@ Games have [another way in](docs/games.md#one-that-you-have-already).
 | [Your first change](docs/first-change.md) | the daily path: branch, check, pull request, merge, release. Start here. |
 | [How it works](docs/how-it-works.md) | the parts, the way of a commit through them, and why they are like that |
 | [Games](docs/games.md) | how one Linux computer builds for three systems, how the builds are tested, and what can't be |
+| [Websites](docs/websites.md) | deployments with a database: migrations, backups, going back, and the five compared |
 | [Recipes](docs/recipes.md) | examples to copy: protect `main`, compare versions, add a format, back up |
 | [Security](docs/security.md) | what a job can do, what it can't, and how to isolate it further |
 | [Alternatives](docs/alternatives.md) | other forges, runners, registries and tools, and when to choose them |
@@ -171,6 +189,8 @@ Games have [another way in](docs/games.md#one-that-you-have-already).
 | Actions can't be downloaded | The first run of an action needs the internet, for data.forgejo.org. Later runs use the copy of the runner. |
 | `There is no desktop` or no window opens | `./desktop.sh` needs `DISPLAY`, so run it in a terminal of your desktop and not over SSH. |
 | A game draws slowly | The container has no access to your graphics card, see [on your desktop](docs/games.md#on-your-desktop). |
+| The dev site says `The dev site installs its packages` | It is still busy, or it failed: `./project.sh logs dev`. |
+| The website stays as it was after a merge | The new release didn't work, and the old one went on. `./project.sh ci` shows why. |
 | I forgot the password | It is in `.env`. |
 | Something is broken beyond repair | `./project.sh clean` and `./project.sh start` begin from nothing. Mind the caution above. |
 

@@ -1,0 +1,63 @@
+diff --git a/public/index.php b/public/index.php
+index 78881aa..b8e7544 100644
+--- a/public/index.php
++++ b/public/index.php
+@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+         exit('This form is too old. Please go back, reload the page and try again.');
+     }
+     try {
+-        $guestbook->write($name, $message);
++        $guestbook->write($name, $message, (string) filter_input(INPUT_POST, 'city'));
+         ## a reload of the page would send the form again otherwise
+         header('Location: /', true, 303);
+         exit;
+diff --git a/src/Guestbook.php b/src/Guestbook.php
+index 4cafb70..b2f0475 100644
+--- a/src/Guestbook.php
++++ b/src/Guestbook.php
+@@ -18,17 +18,18 @@ final class Guestbook
+     }
+ 
+     /** @throws InvalidArgumentException with a text for the visitor */
+-    public function write(string $name, string $message): void
++    public function write(string $name, string $message, string $city = ''): void
+     {
+         [$name, $message] = self::checked($name, $message);
+-        $this->database->prepare('INSERT INTO messages (name, message) VALUES (?, ?)')->execute([$name, $message]);
++        $this->database->prepare('INSERT INTO messages (name, message, city) VALUES (?, ?, ?)')
++            ->execute([$name, $message, mb_substr(mb_trim($city), 0, 50)]);
+     }
+ 
+-    /** @return list<array{name: string, message: string, created_at: string}> the newest first */
++    /** @return list<array{name: string, message: string, city: string, created_at: string}> the newest first */
+     public function latest(int $count = 20): array
+     {
+         $query = $this->database->prepare(
+-            'SELECT name, message, created_at FROM messages ORDER BY id DESC LIMIT ?'
++            'SELECT name, message, city, created_at FROM messages ORDER BY id DESC LIMIT ?'
+         );
+         $query->execute([$count]);
+ 
+diff --git a/src/page.php b/src/page.php
+index 8001e64..951bd0c 100644
+--- a/src/page.php
++++ b/src/page.php
+@@ -26,13 +26,17 @@
+             <?php endif ?>
+             <input type="hidden" name="token" value="<?= $text($_SESSION['token']) ?>">
+             <label>Name <input name="name" maxlength="50" required value="<?= $text($name) ?>"></label>
++            <label>City <input name="city" maxlength="50"></label>
+             <label>Message <textarea name="message" maxlength="280" required><?= $text($message) ?></textarea></label>
+             <button>Send</button>
+         </form>
+         <?php foreach ($guestbook->latest() as $entry) : ?>
+             <article>
+                 <p><?= $text($entry['message']) ?></p>
+-                <footer><?= $text($entry['name']) ?>, <time><?= $text($entry['created_at']) ?></time></footer>
++                <footer>
++                    <?= $text(implode(', ', array_filter([$entry['name'], $entry['city']]))) ?>,
++                    <time><?= $text($entry['created_at']) ?></time>
++                </footer>
+             </article>
+         <?php endforeach ?>
+     </main>

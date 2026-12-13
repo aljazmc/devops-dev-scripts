@@ -60,13 +60,28 @@ These are for `heaps-dev` and `godot-dev`; [games](games.md) has the background.
 16. **Save space.** The Godot build for macOS is 150 MB, as the `.dmg` isn't compressed. Build
     a `.zip` instead, and change what else depends on it. What does the player lose?
 
+## Websites
+
+These are for `lamp-dev` and the others with a database; [websites](websites.md) has the background.
+
+17. **Break only production.** Follow [the example](websites.md#now-one-that-goes-wrong), and watch the
+    website while it is deployed: `while sleep 0.5; do curl -s -o /dev/null -w '%{http_code} ' http://lamp-dev.localhost:8088; done`.
+    How long is it away? What takes the time?
+18. **Steal the password.** Write a workflow that looks for the database: `getent hosts database`, `env`,
+    the volume `lamp-dev_data`. Then get it another way, as [security](security.md#what-is-not-protected)
+    hints. What would stop you?
+19. **Rename a column without harm.** Rename `message` to `text` so that `./site.sh rollback` works
+    after every step. How many releases do you need?
+20. **Compare.** Add the same field in two of the five. Which one made you write less, and which one
+    told you more when you made a mistake?
+
 ## Changing the ground
 
-17. **Isolate the jobs** with [Docker in
+21. **Isolate the jobs** with [Docker in
     Docker](security.md#more-isolation-docker-in-docker), and run the probe again.
-18. **Lose everything.** Make a [backup](recipes.md#back-up-and-restore), run `clean`, and
+22. **Lose everything.** Make a [backup](recipes.md#back-up-and-restore), run `clean`, and
     get it back. How long did it take?
-19. **Add a second runner** on another computer, for jobs with a graphics card. What has to
+23. **Add a second runner** on another computer, for jobs with a graphics card. What has to
     change so that it reaches the forge, and how does a job find it? *(Tip: labels.)*
-20. **Move.** Take the project to [Woodpecker](alternatives.md#ci) or GitHub. Count the
+24. **Move.** Take the project to [Woodpecker](alternatives.md#ci) or GitHub. Count the
     lines you had to change, and the ones you didn't.

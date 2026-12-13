@@ -12,7 +12,8 @@ most, so here is what this repository does, and what it doesn't.
 
 | Risk | What's done |
 | --- | --- |
-| Others reach the forge or the website | the ports are open to `127.0.0.1` only |
+| Others reach the forge, the website, the dev site or the database | the ports are open to `127.0.0.1` only, and the database has none |
+| A job reads the database of a website, or its password | jobs are in another network, and the passwords are in no repository, secret or volume they get |
 | Someone registers on the forge | registration is off |
 | The password is guessed | it is random, in `.env`, which only you can read |
 | A job controls Docker, and with it your computer | jobs don't get the socket of Docker |
@@ -52,6 +53,10 @@ the capabilities `cb`, which is not many. A privileged container would have `1ff
 - **Root in a job is root of the kernel**, with few rights. A bug in the kernel is a way out.
 - **Every workflow can deploy.** The rule "only from `main`" is in `ci.yml`, and a branch
   may change that file. Review changes of workflows like changes of passwords.
+- **What is deployed can read the database.** A job can't, but the code it hands over runs in
+  the container `site`, with its password. So whoever can deploy can read the data.
+- **The dev site and the website share one database server**, with separate users. The dev site shows
+  errors with all details, and its secret isn't secret. It is for you only.
 - **Jobs reach the internet and the forge**, as they download actions.
 - **`./desktop.sh` shares your screen**, in the environments for games. A program in that
   container can read your keys and see your windows, as with X11 outside of one. It is for
@@ -76,10 +81,10 @@ docker save libreoffice-dev/toolbox |
     docker compose exec -T docker docker --host unix:///run/inner/docker.sock load
 ```
 
-In `heaps-dev` and `godot-dev`, write
+In the environments for games and websites, write
 `COMPOSE_FILE=docker-compose.yml:docker-compose.override.yml:../docs/examples/docker-in-docker.yml`
-instead, as Docker Compose reads the override by itself only if you name no files. Hand
-over the image `wine` too.
+instead, as Docker Compose reads the override by itself only if you name no files. For games,
+hand over the image `wine` too.
 
 It isn't simply better:
 

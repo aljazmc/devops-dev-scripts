@@ -8,7 +8,7 @@ only images of [hub.docker.com/u/aljazmc](https://hub.docker.com/u/aljazmc).
   [Orchestration](#orchestration) · [Artifacts and packages](#artifacts-and-packages) ·
   [Deployment](#deployment) · [Tests](#tests) · [Updates](#updates) · [Monitoring](#monitoring)
 
-For games, there are [more](games.md#alternatives).
+There are more for [games](games.md#alternatives) and for [websites](websites.md#alternatives).
 
 ## Forge
 
@@ -89,9 +89,10 @@ you and for the CI.
 
 ### Debian or Alpine
 
-Every software but Heaps and Godot has both variants here. The toolboxes use **Debian**: the official builds of
+Most of the software has both variants. The toolboxes use **Debian**, but for websites with PHP: the official builds of
 Node.js need its C library, glibc. **Alpine** is smaller, and often has newer programs. Its
-other C library, musl, is the usual suspect if something behaves strangely there.
+other C library, musl, is the usual suspect if something behaves strangely there. The websites
+with PHP use it, as Alpine 3.25 has PHP 8.5 and Debian 13 has 8.4. It brings its own build of Node.js.
 
 ## Orchestration
 

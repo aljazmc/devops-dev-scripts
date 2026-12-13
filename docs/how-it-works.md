@@ -22,6 +22,7 @@ flowchart LR
 | `site` | `aljazmc/actions-alpine` | serves the website |
 | `toolbox` | `aljazmc/<software>-debian` with git and Node.js | runs your commands, for as long as they take |
 | `wine`, for games only | `aljazmc/wine-debian` with git and Node.js | starts the Windows builds in `./project.sh check` |
+| `dev`, `admin`, `database`, for [websites](websites.md#the-parts) only | the toolbox | the dev site, a look into the database, and the database |
 | jobs | the toolbox, the image of `wine`, or `aljazmc/actions-debian` | run the steps of a workflow |
 
 [`docker-compose.yml`](../libreoffice-dev/docker-compose.yml) describes all of them, and
@@ -39,6 +40,9 @@ what is missing:
   curl from Debian, and copies Node.js from `aljazmc/actions-debian`. The software images
   have neither, but the usual actions, such as `actions/checkout`, are programs for
   Node.js and call git.
+
+The toolboxes for websites start from `aljazmc/actions-alpine`, or for Django
+`aljazmc/actions-debian`, and the rest is packages.
 
 The environments for games add a third, and their toolboxes are made of
 [three images](games.md#how-one-linux-computer-builds-for-all), one for each system.
@@ -64,7 +68,8 @@ a distribution, so a new version of Forgejo comes when Alpine has it.
    with a typing error.
 7. **`build`** is a *matrix*: one job for each format, side by side.
 8. **Artifacts** carry the files from `build` to `deploy`, as the jobs share nothing else.
-9. **`deploy`** runs for `main` only, and writes to the volume of the website.
+9. **`deploy`** runs for `main` only, and writes to the volume of the website. A website with
+   a database [takes more care](websites.md#how-a-deployment-works).
 
 ## Decisions, and why
 
@@ -160,3 +165,5 @@ files: they get a checkout of their own.
 | the cache and the downloaded actions | volume `<environment>_runner`, and the container of the runner |
 | the registration of the runner | volume `<environment>_credentials` |
 | the website | volume `<environment>_site` |
+| of a website with a database: releases, backups, uploads | volume `<environment>_data` |
+| its database | volume `<environment>_database` |
