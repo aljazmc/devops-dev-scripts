@@ -25,8 +25,10 @@ for environment in "${environments[@]}"; do
     "$environment/project.sh" start
     "$environment/project.sh" ci
     "$environment/project.sh" start ## it has to work on what exists too
-    # shellcheck disable=SC2016 # the variables are those of the container
-    "$environment/project.sh" run bash -c 'curl --fail --silent --show-error http://site:8000/ | grep --only-matching "Deployed from [^<]*"'
+    ## some websites answer to their own address only, so curl asks for that one and goes to the container
+    port=$(sed -n 's/^SITE_PORT=//p' "$environment/.env")
+    "$environment/project.sh" run curl --fail --silent --show-error --connect-to ::site:8000 \
+        "http://$environment.localhost:$port/" | grep --only-matching "Deployed from [^<]*"
     "$environment/project.sh" clean --force
     trap - EXIT
 done

@@ -10,27 +10,39 @@ TOOLS=aljazmc/actions-debian:13.8-20261212@sha256:189699bf0ac042d4cbe827c9dfc80d
 MODEL=libreoffice ## the other environments have copies of its files
 GAMES_MODEL=heaps ## and the one for games copies of these
 GAMES=(godot)
+WEB_MODEL=lamp ## and the one for websites copies of these
+WEB=(django drupal laravel wordpress)
+PHP=(drupal laravel wordpress) ## those of them with the same toolbox
 
 ## what every environment has the same, but for its names, ports, formats and the image of its software
 SHARED=(
     docker-compose.yml project.sh
     images/forge.Dockerfile images/forge.sh images/git-credential-forge images/runner.sh
     template/.githooks/commit-msg template/.githooks/pre-push
-    template/ci/commits.sh template/ci/release.sh template/tests/test_cli.py
+    template/ci/commits.sh template/ci/release.sh
 )
 
-## what only those have the same whose projects are scripts, or games
+## what only those have the same whose projects are scripts, games or websites
 SHARED_SCRIPTS=(
     images/toolbox.Dockerfile
     template/.forgejo/workflows/ci.yml template/.forgejo/workflows/full.yml
     template/ci/build.sh template/ci/changed.sh template/ci/gallery.py template/ci/lint.sh
+    template/tests/test_cli.py
 )
 SHARED_GAMES=(
     desktop.sh docker-compose.override.yml images/wine.Dockerfile
     template/.forgejo/workflows/ci.yml template/.forgejo/workflows/full.yml template/.forgejo/workflows/release.yml
     template/ruff.toml template/ci/build.sh template/ci/changed.sh template/ci/gallery.py template/ci/lint.sh
-    template/ci/play.py
+    template/ci/play.py template/tests/test_cli.py
 )
+SHARED_WEB=(
+    docker-compose.override.yml site.sh
+    images/database.sh images/dev.sh images/maintenance.py images/serve.sh
+    template/.forgejo/workflows/ci.yml template/.forgejo/workflows/full.yml template/.forgejo/workflows/release.yml
+    template/ruff.toml template/ci/build.sh template/ci/deploy.sh template/ci/e2e.py template/ci/e2e.sh
+    template/ci/lint.sh template/ci/package.sh template/ci/with-database.sh
+)
+SHARED_PHP=(images/admin.sh images/apache.sh images/phpmyadmin.php images/toolbox.Dockerfile)
 
 failed=0
 
@@ -52,8 +64,9 @@ normalized() {
     ## normalized <environment> <file>: the file without what may differ
     sed -E "s/$1/SOFTWARE/g
         s|^(FROM aljazmc/SOFTWARE-debian:).*|\1|
-        s/^(DEFAULT_(FORGE|SITE)_PORT|CHECK_FORMATS)=[^ ]*/\1=/
-        s/^(DEFAULT_REPO=SOFTWARE)-(scripts|games)/\1/
+        s/^(DEFAULT_(FORGE|SITE)_PORT|CHECK_FORMATS|LOGIN)=[^ ]*/\1=/
+        s/^(DEFAULT_REPO=SOFTWARE)-(scripts|games|site)/\1/
+        s/^(IMPORTED)=.* ##/\1= ##/
         s/^( +format:) .*/\1/" "$1-dev/$2"
 
 }
@@ -83,6 +96,9 @@ for environment in *-dev; do
     compare "$MODEL" "$software" "${SHARED[@]}"
     if [[ " $GAMES_MODEL ${GAMES[*]} " == *" $software "* ]]; then
         compare "$GAMES_MODEL" "$software" "${SHARED_GAMES[@]}"
+    elif [[ " $WEB_MODEL ${WEB[*]} " == *" $software "* ]]; then
+        compare "$WEB_MODEL" "$software" "${SHARED_WEB[@]}"
+        [[ " ${PHP[*]} " != *" $software "* ]] || compare "$WEB_MODEL" "$software" "${SHARED_PHP[@]}"
     else
         compare "$MODEL" "$software" "${SHARED_SCRIPTS[@]}"
     fi
