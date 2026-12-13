@@ -8,15 +8,28 @@ cd "$(dirname "$0")/.."
 
 TOOLS=aljazmc/actions-debian:13.8-20261212@sha256:189699bf0ac042d4cbe827c9dfc80d90bc55bab9af4757d28d9e35db12be9514
 MODEL=libreoffice ## the other environments have copies of its files
+GAMES_MODEL=heaps ## and the one for games copies of these
+GAMES=(godot)
 
 ## what every environment has the same, but for its names, ports, formats and the image of its software
 SHARED=(
     docker-compose.yml project.sh
-    images/forge.Dockerfile images/forge.sh images/git-credential-forge images/runner.sh images/toolbox.Dockerfile
-    template/.forgejo/workflows/ci.yml template/.forgejo/workflows/full.yml
+    images/forge.Dockerfile images/forge.sh images/git-credential-forge images/runner.sh
     template/.githooks/commit-msg template/.githooks/pre-push
-    template/ci/build.sh template/ci/changed.sh template/ci/commits.sh template/ci/gallery.py
-    template/ci/lint.sh template/ci/release.sh template/tests/test_cli.py
+    template/ci/commits.sh template/ci/release.sh template/tests/test_cli.py
+)
+
+## what only those have the same whose projects are scripts, or games
+SHARED_SCRIPTS=(
+    images/toolbox.Dockerfile
+    template/.forgejo/workflows/ci.yml template/.forgejo/workflows/full.yml
+    template/ci/build.sh template/ci/changed.sh template/ci/gallery.py template/ci/lint.sh
+)
+SHARED_GAMES=(
+    desktop.sh docker-compose.override.yml images/wine.Dockerfile
+    template/.forgejo/workflows/ci.yml template/.forgejo/workflows/full.yml template/.forgejo/workflows/release.yml
+    template/ruff.toml template/ci/build.sh template/ci/changed.sh template/ci/gallery.py template/ci/lint.sh
+    template/ci/play.py
 )
 
 failed=0
@@ -40,7 +53,20 @@ normalized() {
     sed -E "s/$1/SOFTWARE/g
         s|^(FROM aljazmc/SOFTWARE-debian:).*|\1|
         s/^(DEFAULT_(FORGE|SITE)_PORT|CHECK_FORMATS)=[^ ]*/\1=/
+        s/^(DEFAULT_REPO=SOFTWARE)-(scripts|games)/\1/
         s/^( +format:) .*/\1/" "$1-dev/$2"
+
+}
+
+compare() {
+
+    ## compare <model> <software> <file>...: the files of an environment with the ones of the model
+    local model=$1 software=$2 file
+    for file in "${@:3}"; do
+        diff --label "$model-dev/$file" --label "$software-dev/$file" --unified \
+            <(normalized "$model" "$file") <(normalized "$software" "$file") \
+            || fail "$software-dev/$file is not like the one of $model-dev"
+    done
 
 }
 
@@ -53,19 +79,21 @@ done
 
 echo "Copies"
 for environment in *-dev; do
-    for file in "${SHARED[@]}"; do
-        diff --label "$MODEL-dev/$file" --label "$environment/$file" --unified \
-            <(normalized "$MODEL" "$file") <(normalized "${environment%-dev}" "$file") \
-            || fail "$environment/$file is not like the one of $MODEL-dev"
-    done
+    software=${environment%-dev}
+    compare "$MODEL" "$software" "${SHARED[@]}"
+    if [[ " $GAMES_MODEL ${GAMES[*]} " == *" $software "* ]]; then
+        compare "$GAMES_MODEL" "$software" "${SHARED_GAMES[@]}"
+    else
+        compare "$MODEL" "$software" "${SHARED_SCRIPTS[@]}"
+    fi
 done
 
 echo "Images"
 while IFS= read -r image; do
-    [[ $image =~ ^aljazmc/[a-z0-9-]+:[^@]+@sha256:[0-9a-f]{64}$ || $image =~ ^[a-z]+-dev/(forge|toolbox)$ ]] \
+    [[ $image =~ ^aljazmc/[a-z0-9-]+:[^@]+@sha256:[0-9a-f]{64}$ || $image =~ ^[a-z]+-dev/(forge|toolbox|wine)$ ]] \
         || fail "not an image of hub.docker.com/u/aljazmc with a tag and a digest: $image"
 done < <(sed -nE 's/^ *(FROM|image:|ACTIONS_IMAGE:|TOOLBOX_IMAGE:) +(&[a-z]+ +)?([^* ][^ ]*).*/\3/p' \
-    ./*-dev/docker-compose.yml ./*-dev/images/*.Dockerfile ./*-dev/template/.forgejo/workflows/*.yml docs/examples/*.yml | sort -u)
+    ./*-dev/docker-compose*.yml ./*-dev/images/*.Dockerfile ./*-dev/template/.forgejo/workflows/*.yml docs/examples/*.yml | sort -u)
 
 echo "Workflows"
 forge=$(docker build --quiet --provenance=false --file "$MODEL-dev/images/forge.Dockerfile" "$MODEL-dev/images")
