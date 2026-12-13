@@ -12,6 +12,8 @@ DEFAULT_REPO=godot-games ## the repository made of template/
 DEFAULT_FORGE_PORT=3007
 DEFAULT_SITE_PORT=8087
 CHECK_FORMATS=linux-x86_64,windows-x86_64 ## what ./project.sh check builds
+IMPORTED=(.forgejo .githooks ci tests) ## what ./project.sh import adds to your repository
+LOGIN= ## the page where an administrator logs in, if there is one
 
 ## Functions
 
@@ -73,6 +75,22 @@ JOB_CPUS=$((($(nproc) + 1) / 2))
 PROJECT_UID=$(id -u)
 PROJECT_GID=$(id -g)
 DOCKER_GID=$(stat --format %g /var/run/docker.sock)
+ENV
+            ## a website needs more: see docker-compose.override.yml
+            [[ ! -f site.sh ]] || cat << ENV >> .env
+
+## the dev site, with the repository in workspace/ that it shows, and the database
+DEV_PORT=${DEV_PORT:-$((DEFAULT_SITE_PORT + 100))}
+DEV_REPO=$DEFAULT_REPO
+ADMIN_PORT=${ADMIN_PORT:-$((DEFAULT_SITE_PORT + 200))}
+
+## the administrator of the website and of the dev site, whose name is FORGE_USER
+ADMIN_PASSWORD=$(random)
+
+## the two databases, and the key for sessions and forms
+PRODUCTION_PASSWORD=$(random)
+DEV_PASSWORD=$(random)
+APP_SECRET=$(random)$(random)
 ENV
         )
     fi
@@ -147,6 +165,9 @@ Forge:      $ADDRESS (user $FORGE_USER, password $FORGE_PASSWORD)
 Runs:       $ADDRESS/$FORGE_USER/$DEFAULT_REPO/actions
 Website:    http://$ENVIRONMENT.localhost:$SITE_PORT (after the first run on main)
 Repository: workspace/$DEFAULT_REPO"
+    [[ ! -f site.sh ]] || echo "Dev site:   http://dev.$ENVIRONMENT.localhost:$DEV_PORT (your files, after it has installed the packages)
+Database:   http://admin.$ENVIRONMENT.localhost:$ADMIN_PORT (user dev, password $DEV_PASSWORD)"
+    [[ -z $LOGIN ]] || echo "Login:      $LOGIN on both sites (user $FORGE_USER, password $ADMIN_PASSWORD)"
 
 }
 
@@ -204,11 +225,11 @@ import() {
     ## files that the repository has already stay as they are
     while IFS= read -r file; do
         [[ -e workspace/$REPO/$file ]] || (cd template && cp --parents "$file" "../workspace/$REPO/")
-    done < <(cd template && find .forgejo .githooks ci tests -type f ! -path '*/__pycache__/*')
+    done < <(cd template && find "${IMPORTED[@]}" -type f ! -path '*/__pycache__/*')
 
     toolbox bash -euc "
         git config core.hooksPath .githooks
-        git add .forgejo .githooks ci tests
+        git add ${IMPORTED[*]}
         git commit --quiet --message 'ci: check every change on the runner'
         git push --quiet --set-upstream origin ci/forgejo
     " < /dev/null
@@ -257,7 +278,8 @@ ci() {
     repository
     commit=$(toolbox git rev-parse HEAD < /dev/null)
     while [[ $state == pending ]]; do
-        status=$(api "repos/$FORGE_USER/$REPO/commits/$commit/status" < /dev/null)
+        ## right after a push, the forge can be too busy to answer
+        status=$(api "repos/$FORGE_USER/$REPO/commits/$commit/status" --retry 5 < /dev/null)
         state=$(toolbox jq --raw-output '[.statuses[]?.status] | if length == 0 then "none"
             elif any(. == "pending") then "pending" elif all(. == "success") then "success"
             else "failure" end' <<< "$status")
@@ -335,7 +357,7 @@ clean() {
         | xargs --no-run-if-empty docker rm --force --volumes > /dev/null
     compose --profile toolbox down --volumes --rmi local --remove-orphans
     ## Compose leaves a volume that it didn't create, such as the one of a restored backup
-    docker volume rm --force "$ENVIRONMENT"_{forge,runner,credentials,site} > /dev/null
+    docker volume rm --force "$ENVIRONMENT"_{forge,runner,credentials,site,data,database} > /dev/null
     docker image ls --format '{{.Repository}}:{{.Tag}}' "$ENVIRONMENT/*" \
         | xargs --no-run-if-empty docker image rm > /dev/null 2>&1 || true
 
