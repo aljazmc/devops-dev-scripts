@@ -1,0 +1,24 @@
+{
+    "name": "dev/joomla-site",
+    "description": "A guestbook made with Joomla",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
+        "sort-packages": true
+    },
+    "require-dev": {
+        "phpunit/phpunit": "13.5.2",
+        "squizlabs/php_codesniffer": "4.0.4"
+    }
+}

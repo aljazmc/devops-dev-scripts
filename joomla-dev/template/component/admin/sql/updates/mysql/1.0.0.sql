@@ -1,0 +1,1 @@
+-- The first version: its table is in install.sql.

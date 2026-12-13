@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="component" method="upgrade">
+    <name>Guestbook</name>
+    <author>dev</author>
+    <version>1.0.0</version>
+    <description>Messages of visitors</description>
+    <namespace path="src">Dev\Component\Guestbook</namespace>
+    <install>
+        <sql><file driver="mysql" charset="utf8">sql/install.sql</file></sql>
+    </install>
+    <uninstall>
+        <sql><file driver="mysql" charset="utf8">sql/uninstall.sql</file></sql>
+    </uninstall>
+    <update>
+        <schemas><schemapath type="mysql">sql/updates/mysql</schemapath></schemas>
+    </update>
+    <files folder="site">
+        <folder>src</folder>
+        <folder>tmpl</folder>
+    </files>
+    <media folder="media" destination="com_guestbook">
+        <folder>css</folder>
+    </media>
+    <administration>
+        <files folder="admin">
+            <folder>services</folder>
+            <folder>sql</folder>
+        </files>
+    </administration>
+</extension>

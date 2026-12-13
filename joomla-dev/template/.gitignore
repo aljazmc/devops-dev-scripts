@@ -1,0 +1,9 @@
+## Joomla itself, its installer, packages, and what the CI makes
+/.cache/
+/.phpunit.cache/
+/.ruff_cache/
+/build/
+/installer/
+/joomla/
+/tmp.*/
+/vendor/
