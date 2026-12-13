@@ -1,8 +1,8 @@
 # Websites
 
-Five environments make websites: [`lamp-dev`](../lamp-dev) with plain PHP,
+Six environments make websites: [`lamp-dev`](../lamp-dev) with plain PHP,
 [`django-dev`](../django-dev), [`drupal-dev`](../drupal-dev),
-[`laravel-dev`](../laravel-dev) and [`wordpress-dev`](../wordpress-dev). Each begins with the
+[`joomla-dev`](../joomla-dev), [`laravel-dev`](../laravel-dev) and [`wordpress-dev`](../wordpress-dev). Each begins with the
 same small guestbook, so you can compare how they do one thing.
 
 A website is harder to deploy than a picture or a game: it runs while you replace it, and
@@ -178,6 +178,7 @@ it. Everything else in a release is replaced by the next one.
 | django | `guestbook/migrations/` | `./site.sh run .venv/bin/python manage.py makemigrations` |
 | laravel | `database/migrations/` | `./site.sh run ci/app.sh artisan make:migration <name>` |
 | drupal | `guestbook_update_…()` in `guestbook.install`, and settings in `config/sync/` | write it; `./site.sh run vendor/bin/dr config:export` |
+| joomla | `component/admin/sql/updates/mysql/<version>.sql` | write it, and the same in `install.sql` |
 | wordpress | `migrate()` in the plugin, with `dbDelta()` | change the table there |
 
 Three rules save most of the trouble:
@@ -246,7 +247,7 @@ invented data. Drupal has `dr sql:sanitize` for it.
 archive, installs it twice in two directories, as two deployments do, starts it as in
 production, and [`ci/e2e.py`](../lamp-dev/template/ci/e2e.py) uses it like a visitor:
 it writes messages, tries HTML and SQL in them, sends a form as another website would, and
-asks for files that should stay private. It is **the same test in all five**, as it only
+asks for files that should stay private. It is **the same test in all six**, as it only
 knows the page and not what is behind it.
 
 Two mistakes it found, or should have, while this was made:
@@ -288,20 +289,20 @@ website of any size.
 
 The same guestbook, measured on one computer:
 
-| | lamp | django | laravel | drupal | wordpress |
-| --- | --- | --- | --- | --- | --- |
-| Language | PHP 8.5 | Python 3.13 | PHP 8.5 | PHP 8.5 | PHP 8.5 |
-| Database | MariaDB | PostgreSQL | MariaDB | MariaDB | MariaDB |
-| Your code, in lines | 220 | 250 | 220 | 260 | 280 |
-| Packages in production | 0 | 7 | 74 | 67 | 46 |
-| The archive | 28 KB | 15 MB | 4.7 MB | 19 MB | 27 MB |
-| Pages made with the mouse | no | no | no | yes | yes |
-| An area for administrators | no | yes | no | yes | yes |
-| The hard part of its DevOps | you write what others bring | few surprises | many settings with defaults that you have to know | settings live in the database, so they have to be exported | the same, with no tool for it |
+| | lamp | django | laravel | drupal | joomla | wordpress |
+| --- | --- | --- | --- | --- | --- | --- |
+| Language | PHP 8.5 | Python 3.13 | PHP 8.5 | PHP 8.5 | PHP 8.5 | PHP 8.5 |
+| Database | MariaDB | PostgreSQL | MariaDB | MariaDB | MariaDB | MariaDB |
+| Your code, in lines | 220 | 250 | 220 | 260 | 380 | 280 |
+| Packages in production | 0 | 7 | 74 | 67 | Joomla itself | 46 |
+| The archive | 28 KB | 15 MB | 4.7 MB | 19 MB | 28 MB | 27 MB |
+| Pages made with the mouse | no | no | no | yes | yes | yes |
+| An area for administrators | no | yes | no | yes | yes | yes |
+| The hard part of its DevOps | you write what others bring | few surprises | many settings with defaults that you have to know | settings live in the database, so they have to be exported | Joomla is no package, and nor are its extensions | settings live in the database, with no tool to export them |
 
 - **lamp**: to learn what the others do for you. Few people should write their login themselves.
 - **django**, **laravel**: for an application of your own, with logins, forms and rules.
-- **drupal**, **wordpress**: for people who write texts and not code. Drupal keeps
+- **drupal**, **joomla**, **wordpress**: for people who write texts and not code. Drupal keeps
   settings as files that go through review; WordPress has more themes and plugins, and more
   people know it.
 

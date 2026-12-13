@@ -1,13 +1,13 @@
 # devops-dev-scripts
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Environments](https://img.shields.io/badge/environments-12-0a7bbb)](#environments)
+[![Environments](https://img.shields.io/badge/environments-13-0a7bbb)](#environments)
 [![Images: aljazmc](https://img.shields.io/badge/images-hub.docker.com%2Fu%2Faljazmc-2496ed?logo=docker&logoColor=white)](https://hub.docker.com/u/aljazmc)
 [![CI: self-hosted](https://img.shields.io/badge/CI-self--hosted%20Forgejo-ff6600?logo=forgejo&logoColor=white)](https://forgejo.org/)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](CONTRIBUTING.md#commits)
 
 **A whole DevOps setup on your own computer, one command each.** Pick Blender, GIMP,
-Inkscape, FluidSynth, LibreOffice, Heaps, Godot, PHP, Django, Drupal, Laravel or WordPress.
+Inkscape, FluidSynth, LibreOffice, Heaps, Godot, PHP, Django, Drupal, Joomla, Laravel or WordPress.
 `./project.sh start` gives you a git server with
 pull requests, a CI runner that builds and tests every change, releases, and a website
 that is deployed from `main`. Everything runs in Docker, and nothing leaves your computer.
@@ -20,7 +20,7 @@ The projects are pictures, scenes, music and documents made by scripts, as in
 [libreoffice-scripts](https://github.com/aljazmc/libreoffice-scripts). You can start from
 a small example, or [import](#your-own-repository) one of those. Two environments make
 [games](docs/games.md), and build them for Linux, Windows and macOS on your Linux computer.
-Five make [websites](docs/websites.md) with a database, and deploy them with migrations,
+Six make [websites](docs/websites.md) with a database, and deploy them with migrations,
 backups and a way back.
 
 This is an experimental repository, for learning: it is small enough to read in an
@@ -70,6 +70,7 @@ install any of them, not even git: `./project.sh git` has one.
 | [lamp-dev](lamp-dev/) | websites in plain PHP, with MariaDB | http://lamp-dev.localhost:3008 | http://lamp-dev.localhost:8088 |
 | [django-dev](django-dev/) | websites with Django and PostgreSQL | http://django-dev.localhost:3009 | http://django-dev.localhost:8089 |
 | [drupal-dev](drupal-dev/) | websites with Drupal 12 and MariaDB | http://drupal-dev.localhost:3010 | http://drupal-dev.localhost:8090 |
+| [joomla-dev](joomla-dev/) | websites with Joomla and MariaDB | http://joomla-dev.localhost:3011 | http://joomla-dev.localhost:8091 |
 | [laravel-dev](laravel-dev/) | websites with Laravel and MariaDB | http://laravel-dev.localhost:3012 | http://laravel-dev.localhost:8092 |
 | [wordpress-dev](wordpress-dev/) | websites with WordPress and MariaDB | http://wordpress-dev.localhost:3013 | http://wordpress-dev.localhost:8093 |
 
@@ -168,7 +169,7 @@ Games have [another way in](docs/games.md#one-that-you-have-already), and so hav
 | [Your first change](docs/first-change.md) | the daily path: branch, check, pull request, merge, release. Start here. |
 | [How it works](docs/how-it-works.md) | the parts, the way of a commit through them, and why they are like that |
 | [Games](docs/games.md) | how one Linux computer builds for three systems, how the builds are tested, and what can't be |
-| [Websites](docs/websites.md) | deployments with a database: migrations, backups, going back, and the five compared |
+| [Websites](docs/websites.md) | deployments with a database: migrations, backups, going back, and the six compared |
 | [Recipes](docs/recipes.md) | examples to copy: protect `main`, compare versions, add a format, back up |
 | [Security](docs/security.md) | what a job can do, what it can't, and how to isolate it further |
 | [Alternatives](docs/alternatives.md) | other forges, runners, registries and tools, and when to choose them |

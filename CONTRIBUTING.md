@@ -21,7 +21,7 @@ documentation lost you, or you know a better way, your help is welcome.
    tests/smoke.sh libreoffice-dev   # starts the environment from nothing, runs its CI, removes it
    ```
 
-   `tests/smoke.sh` without a name tries all twelve, which takes about half an hour. It
+   `tests/smoke.sh` without a name tries all thirteen, which takes about half an hour. It
    refuses to touch an environment that you are using.
 
 4. Commit it as described in [Commits](#commits), and open a pull request against `main`.

@@ -72,7 +72,7 @@ These are for `lamp-dev` and the others with a database; [websites](websites.md)
     hints. What would stop you?
 19. **Rename a column without harm.** Rename `message` to `text` so that `./site.sh rollback` works
     after every step. How many releases do you need?
-20. **Compare.** Add the same field in two of the five. Which one made you write less, and which one
+20. **Compare.** Add the same field in two of the six. Which one made you write less, and which one
     told you more when you made a mistake?
 
 ## Changing the ground
