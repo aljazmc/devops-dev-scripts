@@ -1,0 +1,2 @@
+# Ruff's defaults. Only the scripts of the CI are Python, the games are not.
+src = ["ci", "tests"]

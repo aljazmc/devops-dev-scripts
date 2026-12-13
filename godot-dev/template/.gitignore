@@ -1,0 +1,7 @@
+## exports
+build/
+__pycache__/
+.ruff_cache/
+
+## what Godot imports, and makes again when it is missing
+.godot/
