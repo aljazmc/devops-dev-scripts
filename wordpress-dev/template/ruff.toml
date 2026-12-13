@@ -1,5 +1,5 @@
 # Ruff's defaults, without what others or their programs wrote
-extend-exclude = ["joomla", "migrations", "node_modules", "packages", "vendor", "web"]
+extend-exclude = ["migrations", "node_modules", "packages", "vendor", "web"]
 
 [lint.isort]
 known-first-party = ["guestbook"]
