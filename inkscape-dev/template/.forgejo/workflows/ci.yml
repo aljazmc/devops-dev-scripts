@@ -1,0 +1,69 @@
+## Checks every change, and puts main on the website. The same commands run on your
+## side with ./project.sh check.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+## a newer push makes the run of the older one pointless
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ## what to compare with to find out what changed
+  BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+jobs:
+  lint:
+    runs-on: toolbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: ci/lint.sh
+      - name: Check the commit messages
+        if: github.event_name == 'pull_request'
+        run: ci/commits.sh "$BASE"
+
+  ## one job for each format, as many at once as the runner has capacity
+  build:
+    needs: lint
+    runs-on: toolbox
+    strategy:
+      fail-fast: false
+      matrix:
+        format: [png, pdf, webp]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      ## project.sh skips files that exist. The key has the hash of everything that makes the files,
+      ## and there are no restore-keys: an older cache would pass off old files as new ones.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build
+          key: build-${{ matrix.format }}-${{ hashFiles('project.sh', 'scripts/**') }}
+      - run: ci/build.sh ${{ matrix.format }} "$BASE"
+      - uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
+        with:
+          name: build-${{ matrix.format }}
+          path: build
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: toolbox
+    container:
+      image: inkscape-dev/toolbox
+      volumes:
+        - inkscape-dev_site:/site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: forgejo/download-artifact@1314311ddb542af343a82d478ac786ceada4143a # v5
+        with:
+          path: build
+      - run: python3 ci/gallery.py build /site
