@@ -27,7 +27,7 @@ style of [fluidsynth-scripts](https://github.com/aljazmc/fluidsynth-scripts):
 
 | | |
 | --- | --- |
-| [`scripts/simplified/scale-welcome/`](template/scripts/simplified/scale-welcome) | the example: a C major scale on the piano |
+| [`scripts/scale-welcome/`](template/scripts/scale-welcome) | the example: a C major scale on the piano |
 | `scripts/export<format>.py` | one exporter for each format |
 | `project.sh` | `./project.sh {all\|<project>} {all\|<format>}` builds files into `build/` |
 | `ci/`, `tests/`, `.githooks/` | the checks, for you and for the CI |
@@ -44,9 +44,9 @@ A second project is a copy of the first. The script has the name of the folder's
 
 ```sh
 ./project.sh shell
-cp -r scripts/simplified/scale-welcome scripts/simplified/scale-minor
-mv scripts/simplified/scale-minor/welcome.py scripts/simplified/scale-minor/minor.py
-./project.sh simplified/scale-minor mp3
+cp -r scripts/scale-welcome scripts/scale-minor
+mv scripts/scale-minor/welcome.py scripts/scale-minor/minor.py
+./project.sh scale-minor mp3
 ```
 
 To work on the real one instead, import it. It becomes a repository of its own here, and
@@ -74,9 +74,6 @@ silence, and clipping as well.
 
 **You can't hear a pull request in its diff**, so listen: the job *build* has the files as
 artifacts, and the website plays what is merged.
-
-**Projects may be in groups**, such as `simplified/`. The files are called after the last
-part: `simplified/scale-welcome` becomes `build/scale-welcome.mp3`.
 
 **What the CI builds:** `mp3`, `opus` and `flac` for every change. `wav` is only made by
 the workflow `full`: it is big, and the same as the FLAC inside.

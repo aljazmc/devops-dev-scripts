@@ -11,7 +11,7 @@ MADE_BY = {}
 
 def run_project(target):
     """Run the script of the project passed as the first argument, e.g.
-    simplified/beethoven-fur-elise, whose load_project() renders and masters
+    beethoven-fur-elise, whose load_project() renders and masters
     its audio, and return the audio with the output path (without extension)
     inside the root-level target directory."""
     args = sys.argv[1:]

@@ -13,7 +13,7 @@ MADE_BY = {}
 
 def run_project(target):
     """Run the script of the project passed as the first argument, e.g.
-    simplified/beethoven-fur-elise, whose load_project() renders and masters
+    beethoven-fur-elise, whose load_project() renders and masters
     its audio, and return the audio with the output path (without extension)
     inside the root-level target directory."""
     args = sys.argv[1:]
@@ -31,7 +31,7 @@ def run_project(target):
 
 def provenance():
     """What made the audio, to rebuild it: the soundfont, and the project and
-    seed of run_project(), e.g. "fluidsynth-scripts simplified/beethoven-fur-elise,
+    seed of run_project(), e.g. "fluidsynth-scripts beethoven-fur-elise,
     seed 1810, soundfont FluidR3_GM.sf2"."""
     parts = ["fluidsynth-scripts"]
     if MADE_BY.get("project"):

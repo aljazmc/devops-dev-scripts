@@ -71,9 +71,9 @@ def welcome():
 def load_project(target):
     """Render the piece and return the audio with the output path (without
     extension) of this project inside the root-level target directory; the
-    exporters and savenpy.py call it. simplified/foo is written as foo."""
+    exporters and savenpy.py call it."""
     project_dir = os.path.dirname(os.path.abspath(__file__))
-    root_dir = os.path.dirname(os.path.dirname(os.path.dirname(project_dir)))
+    root_dir = os.path.dirname(os.path.dirname(project_dir))
     target_dir = os.path.join(root_dir, target)
     os.makedirs(target_dir, exist_ok=True)
 
