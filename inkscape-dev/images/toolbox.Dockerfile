@@ -3,7 +3,7 @@
 ## workflow need on top, git and Node.js, from Debian and from aljazmc/actions-debian.
 FROM aljazmc/actions-debian:13.8-20261217@sha256:91ad6b7a05bdec457efd910062f76071c778b6ca05c528c89f5e64abe331dc9e AS actions
 
-FROM aljazmc/inkscape-debian:1.4-20261214@sha256:ded1803b1eebbcecd8a83adfaaa111ff01fb053d2f20d49b79346f2827aaa7e3
+FROM aljazmc/inkscape-debian:1.4-20261217@sha256:53c3192cd89feefbe0f79f5764b0260d24b299c29c75716fb1156e47fcc9ca68
 
 USER root
 

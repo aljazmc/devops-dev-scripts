@@ -8,7 +8,7 @@ FROM aljazmc/godot-buildformac:4.8-20261214@sha256:29c240b1862b99b562beaa600b438
 
 FROM aljazmc/godot-buildforwindows:4.8-20261214@sha256:28c358982b83294c266f03a9be3ed5d27bb30edd9aa2139a759ea1bb41f0e516 AS windows
 
-FROM aljazmc/godot-buildforlinux:4.8-20261214@sha256:44613ce6ad10607302203ccffd8854f3e5b4454b083942c84194bc351de97694
+FROM aljazmc/godot-buildforlinux:4.8-20261217@sha256:72a6665a3e5b266660d1a6f7c72f0c39b72dfa5d7707e800b2a7318f2bcf1c44
 
 USER root
 
