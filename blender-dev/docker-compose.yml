@@ -49,7 +49,7 @@ services:
             forge:
                 condition: service_healthy
         environment:
-            ACTIONS_IMAGE: aljazmc/actions-debian:13.8-20261214@sha256:99b5c63a4f51478e218d082e4134c1d31f18a51fbdd9ecb9cfda110128970235
+            ACTIONS_IMAGE: aljazmc/actions-debian:13.8-20261217@sha256:91ad6b7a05bdec457efd910062f76071c778b6ca05c528c89f5e64abe331dc9e
             TOOLBOX_IMAGE: blender-dev/toolbox
             FORGE_URL: http://forge:${FORGE_PORT}
             NETWORK: blender-dev_default
@@ -68,7 +68,7 @@ services:
 
     ## the website that the CI deploys from main
     site:
-        image: aljazmc/actions-alpine:3.25.0-20261214@sha256:c474a08c2092753d964cab1a874c71bc590c089c2dfc9e56f2a2f82a611f70a0
+        image: aljazmc/actions-alpine:3.25.1-20261217@sha256:4c2b16b0b7086c67287b3e63e419a82df2e78d5215a33fefe0b3a14a7aab2487
         command: python3 -m http.server --directory /site 8000
         restart: unless-stopped
         init: true

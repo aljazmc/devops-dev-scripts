@@ -207,7 +207,7 @@ cp ~/backups/.env .
 docker volume create libreoffice-dev_forge
 docker run --rm --user root --volume libreoffice-dev_forge:/data \
     --volume ~/backups:/backup:ro --entrypoint tar \
-    aljazmc/actions-alpine:3.25.0-20261214 -xzpf /backup/forge.tar.gz -C /data
+    aljazmc/actions-alpine:3.25.1-20261217 -xzpf /backup/forge.tar.gz -C /data
 ./project.sh start
 ```
 

@@ -2,7 +2,7 @@
 ## run in this image. Each image of aljazmc/godot-buildfor… has the export templates of one system.
 ## This one begins with the one for Linux, which can also run the games, and takes the templates of the
 ## others. Godot is the same in all three, and has to be: templates fit their own version only.
-FROM aljazmc/actions-debian:13.8-20261214@sha256:99b5c63a4f51478e218d082e4134c1d31f18a51fbdd9ecb9cfda110128970235 AS actions
+FROM aljazmc/actions-debian:13.8-20261217@sha256:91ad6b7a05bdec457efd910062f76071c778b6ca05c528c89f5e64abe331dc9e AS actions
 
 FROM aljazmc/godot-buildformac:4.8-20261214@sha256:29c240b1862b99b562beaa600b4389545aba81f91f9dd3ebfad363f0afbdd0d2 AS macos
 

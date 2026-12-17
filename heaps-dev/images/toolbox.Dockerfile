@@ -2,7 +2,7 @@
 ## run in this image. Each image of aljazmc/heaps-buildfor… builds for one system. This one begins with
 ## the one for Linux, which can also run the games, and takes from the others what they have on top.
 ## It is for x86-64 only, as the JIT of HashLink is.
-FROM aljazmc/actions-debian:13.8-20261214@sha256:99b5c63a4f51478e218d082e4134c1d31f18a51fbdd9ecb9cfda110128970235 AS actions
+FROM aljazmc/actions-debian:13.8-20261217@sha256:91ad6b7a05bdec457efd910062f76071c778b6ca05c528c89f5e64abe331dc9e AS actions
 
 FROM aljazmc/heaps-buildformac:2.1.0-20261214@sha256:01ee1737a04b7648efa528a766ea2c645351c269444e311c0c6f5997635848a9 AS macos
 

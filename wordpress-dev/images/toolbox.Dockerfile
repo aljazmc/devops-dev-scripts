@@ -1,7 +1,7 @@
 ## The one image for work, for CI and for the website: what passes in ./project.sh check passes on the
 ## runner and runs in production, as all three have the same PHP, Apache and MariaDB. git, Node.js and
 ## the linters are in aljazmc/actions-alpine, like the forge; the rest are packages of Alpine.
-FROM aljazmc/actions-alpine:3.25.0-20261214@sha256:c474a08c2092753d964cab1a874c71bc590c089c2dfc9e56f2a2f82a611f70a0
+FROM aljazmc/actions-alpine:3.25.1-20261217@sha256:4c2b16b0b7086c67287b3e63e419a82df2e78d5215a33fefe0b3a14a7aab2487
 
 USER root
 
