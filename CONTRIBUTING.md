@@ -42,8 +42,8 @@ documentation lost you, or you know a better way, your help is welcome.
   ShellCheck is wrong, disable that one check on that one line, with a comment that says
   why.
 - **Fail loudly.** Say on stderr what went wrong and what to do about it, and exit with 1.
-- **`start` can run twice**, and never overwrites your files. `clean` asks first, and
-  leaves nothing behind.
+- **`start` can run twice**, and never overwrites your files. `clean` leaves nothing
+  behind.
 - **Jobs get as few rights as possible.** A new one needs a reason, and a line in
   [docs/security.md](docs/security.md).
 - **Documentation is tested.** Run every command you write down. If you couldn't, say so

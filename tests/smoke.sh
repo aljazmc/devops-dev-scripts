@@ -21,7 +21,7 @@ done
 for environment in "${environments[@]}"; do
     environment=${environment%/}
     echo "== $environment"
-    trap '"$environment/project.sh" clean --force' EXIT
+    trap '"$environment/project.sh" clean' EXIT
     "$environment/project.sh" start
     "$environment/project.sh" ci
     "$environment/project.sh" start ## it has to work on what exists too
@@ -29,7 +29,7 @@ for environment in "${environments[@]}"; do
     port=$(sed -n 's/^SITE_PORT=//p' "$environment/.env")
     "$environment/project.sh" run curl --fail --silent --show-error --connect-to ::site:8000 \
         "http://$environment.localhost:$port/" | grep --only-matching "Deployed from [^<]*"
-    "$environment/project.sh" clean --force
+    "$environment/project.sh" clean
     trap - EXIT
 done
 

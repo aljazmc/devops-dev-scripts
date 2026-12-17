@@ -322,33 +322,10 @@ check() {
 
 }
 
-generated() {
-
-    find . -mindepth 1 -maxdepth 1 \( -name .env -o -name workspace \)
-
-}
-
-confirm() {
-
-    [[ $1 == --force ]] && return
-
-    echo "clean removes the containers, images and volumes of $ENVIRONMENT (with all repositories,"
-    echo "pull requests and releases on the forge), and these files in $PWD:"
-    generated | sort
-
-    if [[ ! -t 0 ]]; then
-        echo "Nothing removed: run ./project.sh clean --force to remove them without being asked." >&2
-        return 1
-    fi
-
-    read -r -p "Type yes to remove them: "
-    [[ $REPLY == yes ]] || { echo "Nothing removed." >&2; return 1; }
-
-}
-
 clean() {
 
-    confirm "${1:-}" || exit 1
+    ## nothing to remove, as it was never started
+    [[ -f .env ]] || return 0
     settings
 
     ## a job that is still running would hold the network and the volumes
@@ -361,7 +338,7 @@ clean() {
     docker image ls --format '{{.Repository}}:{{.Tag}}' "$ENVIRONMENT/*" \
         | xargs --no-run-if-empty docker image rm > /dev/null 2>&1 || true
 
-    generated | xargs -I {} rm -rf {}
+    rm -rf .env workspace
 
 }
 
@@ -378,7 +355,7 @@ usage() {
             or: $0 pr                         open a pull request from your branch
             or: $0 ci                         wait for the CI of your commit
             or: $0 import <repository> [name] bring your own repository
-            or: $0 clean [--force]            remove everything
+            or: $0 clean                      remove everything
 REPO=<name> $0 ... works in workspace/<name> instead of workspace/$DEFAULT_REPO" >&2
     exit 1
 
@@ -399,6 +376,6 @@ case $command in
     pr) settings; pr ;;
     ci) settings; ci ;;
     import) import "$@" ;;
-    clean) clean "$@" ;;
+    clean) clean ;;
     *) usage ;;
 esac

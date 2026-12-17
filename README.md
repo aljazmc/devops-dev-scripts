@@ -126,8 +126,8 @@ belong to you, not to root.
 
 > [!CAUTION]
 > `./project.sh clean` removes **your repositories** in `workspace/` too, and the forge
-> with its pull requests and releases. It asks first, unless you add `--force`. There is a
-> recipe for a [backup](docs/recipes.md#back-up-and-restore).
+> with its pull requests and releases. It doesn't ask first. There is a recipe for a
+> [backup](docs/recipes.md#back-up-and-restore).
 
 ### Your own repository
 
