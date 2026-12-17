@@ -1,9 +1,9 @@
 ## The one image for work and for CI: what passes in ./project.sh check passes on the runner, as both
 ## run in this image. The software comes from aljazmc/inkscape-debian, and what the actions of a
 ## workflow need on top, git and Node.js, from Debian and from aljazmc/actions-debian.
-FROM aljazmc/actions-debian:13.8-20261212@sha256:189699bf0ac042d4cbe827c9dfc80d90bc55bab9af4757d28d9e35db12be9514 AS actions
+FROM aljazmc/actions-debian:13.8-20261214@sha256:99b5c63a4f51478e218d082e4134c1d31f18a51fbdd9ecb9cfda110128970235 AS actions
 
-FROM aljazmc/inkscape-debian:1.4-20261212@sha256:8f1c5168bd1035ba1ae62e3095166aaa1a337d8aedfd211ccb8336d3c6d207eb
+FROM aljazmc/inkscape-debian:1.4-20261214@sha256:ded1803b1eebbcecd8a83adfaaa111ff01fb053d2f20d49b79346f2827aaa7e3
 
 USER root
 

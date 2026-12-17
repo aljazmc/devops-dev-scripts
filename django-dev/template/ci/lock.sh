@@ -11,6 +11,6 @@ cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 python3 -m venv "$work"
-"$work/bin/pip" install --quiet pip-tools==7.6.0
+"$work/bin/pip" install --quiet pip-tools==7.7.0
 CUSTOM_COMPILE_COMMAND=ci/lock.sh "$work/bin/pip-compile" --quiet --generate-hashes --strip-extras \
     --allow-unsafe "$@" --output-file requirements.txt requirements.in

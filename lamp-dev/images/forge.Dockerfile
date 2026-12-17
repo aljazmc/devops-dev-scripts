@@ -1,6 +1,6 @@
 ## The forge (Forgejo: git hosting, pull requests, the pages of the CI) and its runner, which starts
 ## the jobs. Both are packages of Alpine, so the image needs nothing but aljazmc/actions-alpine.
-FROM aljazmc/actions-alpine:3.25.0-20261212@sha256:14e81f632b5a6d7c4c470753fd5ba60633081ae6cc7e6577c6157a6e23025dbb
+FROM aljazmc/actions-alpine:3.25.0-20261214@sha256:c474a08c2092753d964cab1a874c71bc590c089c2dfc9e56f2a2f82a611f70a0
 
 USER root
 

@@ -1,8 +1,8 @@
 ## Starts the Windows builds on Linux, with Wine and a screen in memory, to see if they work. It is an
 ## image of its own, as Wine is twice as big as everything else that the games need.
-FROM aljazmc/actions-debian:13.8-20261212@sha256:189699bf0ac042d4cbe827c9dfc80d90bc55bab9af4757d28d9e35db12be9514 AS actions
+FROM aljazmc/actions-debian:13.8-20261214@sha256:99b5c63a4f51478e218d082e4134c1d31f18a51fbdd9ecb9cfda110128970235 AS actions
 
-FROM aljazmc/wine-debian:11.23-20261212@sha256:0dff21b6d0222b45bb66154106f337bd03aa743da3d6e0d7b17ab84ae18b538e
+FROM aljazmc/wine-debian:11.23-20261214@sha256:ba244138aa5456a7630dccf8f8204615a65d4945e39262efc8bb5ac6f8000dd5
 
 USER root
 

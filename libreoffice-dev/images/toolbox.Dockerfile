@@ -1,9 +1,9 @@
 ## The one image for work and for CI: what passes in ./project.sh check passes on the runner, as both
 ## run in this image. The software comes from aljazmc/libreoffice-debian, and what the actions of a
 ## workflow need on top, git and Node.js, from Debian and from aljazmc/actions-debian.
-FROM aljazmc/actions-debian:13.8-20261212@sha256:189699bf0ac042d4cbe827c9dfc80d90bc55bab9af4757d28d9e35db12be9514 AS actions
+FROM aljazmc/actions-debian:13.8-20261214@sha256:99b5c63a4f51478e218d082e4134c1d31f18a51fbdd9ecb9cfda110128970235 AS actions
 
-FROM aljazmc/libreoffice-debian:26.8.3.1-20261212@sha256:f1b37b23b505f76072d0f70b1e8bfa0405289aed62411a244f6a17b4c30cd91c
+FROM aljazmc/libreoffice-debian:26.8.3.1-20261214@sha256:ece6e826941df742691eae5b3e3793d17d382f9eab8b710b751433ce000edabb
 
 USER root
 
