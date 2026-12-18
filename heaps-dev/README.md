@@ -1,25 +1,25 @@
 # heaps-dev
 
-Games in Haxe with Heaps, built for Linux, Windows and macOS on Linux, with a forge, a CI and a website of their own.
-Everything runs in Docker, in images of
+Games written in Haxe with Heaps and built for Linux, Windows and macOS on Linux, with a dedicated forge, CI and website.
+Everything runs in Docker, in images from
 [hub.docker.com/u/aljazmc](https://hub.docker.com/u/aljazmc).
 
 ```sh
-./project.sh start      # the first time, it downloads for some minutes
-./project.sh ci         # waits for the first run
+./project.sh start      # the first start spends several minutes downloading
+./project.sh ci         # wait for the first CI run
 ```
 
 | | Address |
 | --- | --- |
 | Forge | http://heaps-dev.localhost:3006 |
-| Runs of the CI | http://heaps-dev.localhost:3006/dev/heaps-games/actions |
+| CI runs | http://heaps-dev.localhost:3006/dev/heaps-games/actions |
 | Website, deployed from `main` | http://heaps-dev.localhost:8086 |
 
-The user is `dev`. `start` prints the password, and it is in `.env`.
+The user is `dev`. `start` prints the password, which is also stored in `.env`.
 
-All commands are in the [main README](../README.md#commands), and
-[your first change](../docs/first-change.md) goes through them one by one.
-[Games for Linux, Windows and macOS](../docs/games.md) is the long version of this page.
+All commands are listed in the [main README](../README.md#commands), and [your first
+change](../docs/first-change.md) walks through them step by step. [Games for Linux, Windows
+and macOS](../docs/games.md) covers this page in more detail.
 
 > [!IMPORTANT]
 > This environment needs a computer with an x86-64 processor (Intel or AMD), as HashLink
@@ -27,17 +27,17 @@ All commands are in the [main README](../README.md#commands), and
 
 ## The project
 
-`start` makes the repository `workspace/heaps-games` of [`template/`](template):
+`start` creates the repository `workspace/heaps-games` from [`template/`](template):
 
 | | |
 | --- | --- |
-| [`games/stars/`](template/games/stars) | the example: catch the stars, and don't miss three |
+| [`games/stars/`](template/games/stars) | the example: catch the stars, and do not miss three |
 | `games/stars/src/Rules.hx` | the rules, without a screen |
 | `games/stars/src/Main.hx` | draws the rules, and passes the keys on |
 | `games/stars/tests/` | plays the rules, in a second |
 | `games/stars/*.hxml` | what the compiler of Haxe has to know |
 | `project.sh` | `./project.sh {all\|<game>} {all\|<format>\|test}` builds into `build/` |
-| `ci/`, `tests/`, `.githooks/` | the checks, for you and for the CI |
+| `ci/`, `tests/`, `.githooks/` | the checks, run both locally and by the CI |
 | `.forgejo/workflows/` | `ci` for every change, `release` for tags, `full` every Monday |
 
 | Format | File | Runs on |
@@ -52,7 +52,7 @@ All commands are in the [main README](../README.md#commands), and
 ./desktop.sh ./project.sh stars play                 # play, in a window on your desktop
 ```
 
-A second game is a copy of the first:
+A second game starts as a copy of the first:
 
 ```sh
 cp -r workspace/heaps-games/games/stars workspace/heaps-games/games/moons
@@ -61,59 +61,61 @@ cp -r workspace/heaps-games/games/stars workspace/heaps-games/games/moons
 
 ## Heaps in a CI
 
-**Bytecode runs everywhere, if the version is right.** Haxe compiles a game to bytecode for
-HashLink, and each build is this bytecode next to the HashLink of one system. Linux and
-Windows have HashLink 1.16. For macOS there is only a build of HashLink 2, so the game is
-compiled once more for it, with the libraries of that version. Don't mix them: the game
-would stop at its start.
+**Bytecode runs everywhere, provided the version matches.** Haxe compiles a game to HashLink
+bytecode, and each build bundles this bytecode with the HashLink runtime of one system.
+Linux and Windows use HashLink 1.16. For macOS only a HashLink 2 build exists, so the game
+is compiled a second time for it, with the libraries of that version. Do not mix them: the
+game would stop at startup.
 
-**The libraries are part of the image.** The images install Heaps when a container starts
-for the first time. Here that would be at the start of every job, from the internet. The
-[toolbox](images/toolbox.Dockerfile) has them installed, each with its version, so the jobs
-build without a network.
+**The libraries are part of the image.** The Heaps images install Heaps when a container
+first starts, which here would mean a download from the internet at the start of every job.
+The [toolbox](images/toolbox.Dockerfile) has them preinstalled at pinned versions, so the
+jobs build without network access.
 
 **Haxe runs the tests itself.** With `--interp` there is nothing to compile and no window to
-open. That works as long as the rules don't use Heaps, which is a good rule for rules.
+open. This works as long as the game rules do not depend on Heaps, which is good practice in
+any case.
 
-**The CI starts the game**, on a screen in memory, and takes a picture. For Windows it uses
-Wine, and the picture has to be the one of Linux. [How the builds are
-tested](../docs/games.md#how-the-builds-are-tested) tells why it isn't simpler.
+**The CI starts the game** on a virtual screen in memory and takes a screenshot. For Windows
+it uses Wine, and the screenshot must match the Linux one. [How the builds are
+tested](../docs/games.md#how-the-builds-are-tested) explains why it is not simpler.
 
-**No sound yet.** The example has none, and on macOS Heaps can't have any with this
-HashLink: its OpenAL library lacks functions that Heaps calls. `game.hxml` leaves out
-`hlopenal` for that reason. With `--library hlopenal`, the game stops at its start on
-macOS, and no test here would notice.
+**No sound yet.** The example has none, and on macOS Heaps cannot play any with this
+HashLink: its OpenAL library lacks functions that Heaps calls. For that reason `game.hxml`
+omits `hlopenal`. With `--library hlopenal`, the game stops at startup on macOS, and no test
+here would detect it.
 
 **What the CI builds:** `linux-x86_64`, `windows-x86_64` and `macos-x86_64` for every change.
 
 ### Alternatives
 
 - **[Native code](../docs/games.md#compile-a-heaps-game-to-native-code)** instead of
-  bytecode: HashLink writes C, and GCC compiles it.
-- **The web**, with `--js game.js` instead of `--hl` and without `hlsdl`: a game without an
-  installation, and the website is here already.
-- **[`godot-dev`](../godot-dev)**, if you want an editor and more ready-made parts:
-  [a comparison](../docs/games.md#heaps-or-godot) with the same game.
-- **[OpenFL](https://www.openfl.org/)** or **[Kha](https://github.com/Kode/Kha)**, which
-  are for Haxe as well.
+  bytecode: HashLink generates C, which GCC compiles.
+- **The web**, with `--js game.js` instead of `--hl` and without `hlsdl`: a game that needs
+  no installation, and the website already exists.
+- **[`godot-dev`](../godot-dev)**, if you prefer an editor and more ready-made components:
+  [a comparison](../docs/games.md#heaps-or-godot) of the same game in both.
+- **[OpenFL](https://www.openfl.org/)** or **[Kha](https://github.com/Kode/Kha)**, which are
+  also Haxe frameworks.
 
 ## Images
 
-| Image | Made of |
+| Image | Contents |
 | --- | --- |
 | `heaps-dev/toolbox` | [`aljazmc/heaps-buildforlinux`](https://hub.docker.com/r/aljazmc/heaps-buildforlinux) 2.1.0, HashLink and scripts of [`heaps-buildforwindows`](https://hub.docker.com/r/aljazmc/heaps-buildforwindows) and [`heaps-buildformac`](https://hub.docker.com/r/aljazmc/heaps-buildformac), Node.js and Ruff of [`actions-debian`](https://hub.docker.com/r/aljazmc/actions-debian), and packages of Debian |
 | `heaps-dev/wine` | [`aljazmc/wine-debian`](https://hub.docker.com/r/aljazmc/wine-debian) 11.23, Node.js of `actions-debian`, and a screen in memory from Debian |
 | `heaps-dev/forge` | [`aljazmc/actions-alpine`](https://hub.docker.com/r/aljazmc/actions-alpine), with Forgejo and its runner from Alpine |
 
-In the toolbox are Haxe 4.3, Heaps, HashLink, utest, GCC, Python 3 with Pillow, ShellCheck and Ruff. To add a program or a library of Haxe, add it to
-[`images/toolbox.Dockerfile`](images/toolbox.Dockerfile) and run `./project.sh start`: you
-and the CI get it at the same moment.
+The toolbox contains Haxe 4.3, Heaps, HashLink, utest, GCC, Python 3 with Pillow, ShellCheck
+and Ruff. To add a program or a library of Haxe, add it to
+[`images/toolbox.Dockerfile`](images/toolbox.Dockerfile) and run `./project.sh start`: your
+shell and the CI receive it at the same time.
 
 ## License
 
-The files here are under the [MIT license](../LICENSE). So are
+The files in this directory are released under the [MIT License](../LICENSE). So are
 [Heaps](https://github.com/HeapsIO/heaps/blob/master/LICENSE) and
 [HashLink](https://github.com/HaxeFoundation/hashlink/blob/master/LICENSE), which your
-builds contain. The compiler of [Haxe](https://haxe.org/foundation/open-source.html) is
-under the GPL-2.0-or-later, which doesn't concern your game, and Wine under the
+builds contain. The [Haxe](https://haxe.org/foundation/open-source.html) compiler is licensed
+under the GPL-2.0-or-later, which does not affect your game, and Wine under the
 LGPL-2.1-or-later.

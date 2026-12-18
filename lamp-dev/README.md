@@ -1,12 +1,12 @@
 # lamp-dev
 
-A website in plain PHP, with Apache and MariaDB, with a forge, a CI, a dev site and a website of their own.
-Everything runs in Docker, in images of
+A website in plain PHP with Apache and MariaDB, with a dedicated forge, CI, development site and production website.
+Everything runs in Docker, in images from
 [hub.docker.com/u/aljazmc](https://hub.docker.com/u/aljazmc).
 
 ```sh
-./project.sh start      # the first time, it downloads for some minutes
-./project.sh ci         # waits for the first run
+./project.sh start      # the first start spends several minutes downloading
+./project.sh ci         # wait for the first CI run
 ```
 
 | | Address |
@@ -15,18 +15,18 @@ Everything runs in Docker, in images of
 | Dev site, with your files | http://dev.lamp-dev.localhost:8188 |
 | phpMyAdmin, for the database | http://admin.lamp-dev.localhost:8288 |
 | Forge | http://lamp-dev.localhost:3008 |
-| Runs of the CI | http://lamp-dev.localhost:3008/dev/lamp-site/actions |
+| CI runs | http://lamp-dev.localhost:3008/dev/lamp-site/actions |
 
 `start` prints the passwords, and they are in `.env`.
 
-All commands are in the [main README](../README.md#commands), and
-[your first change](../docs/first-change.md) goes through them one by one.
-[Websites](../docs/websites.md) is the long version of this page: deployments, migrations,
-going back and backups.
+All commands are listed in the [main README](../README.md#commands), and [your first
+change](../docs/first-change.md) walks through them step by step.
+[Websites](../docs/websites.md) covers this page in more detail: deployments, migrations,
+rollbacks and backups.
 
 ## The project
 
-`start` makes the repository `workspace/lamp-site` of [`template/`](template), a guestbook:
+`start` creates the repository `workspace/lamp-site` from [`template/`](template), a guestbook:
 
 | | |
 | --- | --- |
@@ -35,8 +35,8 @@ going back and backups.
 | `migrations/` | the tables, as SQL |
 | `tests/` | the rules alone, and with a database |
 | `ci/app.sh` | the only script that knows this website: how to install, check, build and run it |
-| `ci/e2e.py` | uses the finished website like a visitor; the same in all environments for websites |
-| `ci/`, `.githooks/` | the checks, for you and for the CI |
+| `ci/e2e.py` | exercises the finished website as a visitor would; identical in all website environments |
+| `ci/`, `.githooks/` | the checks, run both locally and by the CI |
 | `.forgejo/workflows/` | `ci` for every change, `release` for tags, `full` every Monday |
 
 ```sh
@@ -47,43 +47,44 @@ going back and backups.
 
 ## PHP in a CI
 
-**No framework, so you see all of it.** A token against forms of other websites, prepared
-statements against SQL in a message, `htmlspecialchars` against HTML in it: a framework does
-these for you, and here they are one line each.
+**No framework, so everything is visible.** A token against cross-site form submissions,
+prepared statements against SQL injection, `htmlspecialchars` against injected HTML: a
+framework handles these for you, and here each is a single line.
 
-**Only `public/` is served.** Everything else, such as `composer.json`, is out of reach of a
-browser. Many old websites have all files in one directory, with `.git` among them.
+**Only `public/` is served.** Everything else, such as `composer.json`, is out of a
+browser's reach. Many older websites keep all files in one directory, `.git` included.
 
-**An error is a 500 in production only.** The dev site shows the error in the page, and
-answers with 200. So a check that looks at the status alone has to run with
+**An error returns 500 only in production.** The dev site shows the error in the page and
+responds with 200, so a check that inspects only the status code must run with
 `APP_ENV=production`, as `ci/e2e.sh` does.
 
-**PHP 8.5, not 8.6.** Alpine 3.25 has 8.5. PHP 8.6 is only in the packages that Alpine is still
-testing. When a stable Alpine has it, replace `php85` in `images/toolbox.Dockerfile` and
-`images/apache.sh`. phpMyAdmin runs with the PHP 8.3 that it needs there.
+**PHP 8.5, not 8.6.** Alpine 3.25 ships PHP 8.5; PHP 8.6 is available only in Alpine's
+testing repository. Once a stable Alpine release includes it, replace `php85` in
+`images/toolbox.Dockerfile` and `images/apache.sh`. phpMyAdmin runs with PHP 8.3, which it
+requires there.
 
 
 ### Alternatives
 
-- **[`laravel-dev`](../laravel-dev)**, as soon as you need logins, emails or a queue.
+- **[`laravel-dev`](../laravel-dev)**, once logins, emails or a queue are needed.
 - **[Slim](https://www.slimframework.com/)** or parts of
-  [Symfony](https://symfony.com/components), for something in between.
-- **[PHPStan](https://phpstan.org/)** finds wrong types without running the code. A good next
-  step: `./project.sh run composer require --dev phpstan/phpstan`.
+  [Symfony](https://symfony.com/components), for a middle ground.
+- **[PHPStan](https://phpstan.org/)** finds type errors without running the code. A good
+  next step: `./project.sh run composer require --dev phpstan/phpstan`.
 - **[Doctrine Migrations](https://www.doctrine-project.org/projects/migrations.html)** or
   [Phinx](https://phinx.org/) instead of the 20 lines in `src/Database.php`.
 
 ## Images
 
-| Image | Made of |
+| Image | Contents |
 | --- | --- |
 | `lamp-dev/toolbox` | [`aljazmc/actions-alpine`](https://hub.docker.com/r/aljazmc/actions-alpine) 3.25, with Apache, PHP 8.5, Composer, MariaDB and phpMyAdmin from Alpine |
 | `lamp-dev/forge` | [`aljazmc/actions-alpine`](https://hub.docker.com/r/aljazmc/actions-alpine), with Forgejo and its runner from Alpine |
 
-The toolbox is for your work, for the CI and for the website, so all three have the same
-PHP, Apache and MariaDB. To add a program, add it to
+The toolbox serves your work, the CI and the website, so all three use the same PHP, Apache
+and MariaDB. To add a program, add it to
 [`images/toolbox.Dockerfile`](images/toolbox.Dockerfile) and run `./project.sh start`.
 
 ## License
 
-The files here are under the [MIT license](../LICENSE).
+The files in this directory are released under the [MIT License](../LICENSE).

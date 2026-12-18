@@ -1,12 +1,12 @@
 # wordpress-dev
 
-A website made with WordPress, with MariaDB, with a forge, a CI, a dev site and a website of their own.
-Everything runs in Docker, in images of
+A website built with WordPress and MariaDB, with a dedicated forge, CI, development site and production website.
+Everything runs in Docker, in images from
 [hub.docker.com/u/aljazmc](https://hub.docker.com/u/aljazmc).
 
 ```sh
-./project.sh start      # the first time, it downloads for some minutes
-./project.sh ci         # waits for the first run
+./project.sh start      # the first start spends several minutes downloading
+./project.sh ci         # wait for the first CI run
 ```
 
 | | Address |
@@ -15,18 +15,18 @@ Everything runs in Docker, in images of
 | Dev site, with your files | http://dev.wordpress-dev.localhost:8193 |
 | phpMyAdmin, for the database | http://admin.wordpress-dev.localhost:8293 |
 | Forge | http://wordpress-dev.localhost:3013 |
-| Runs of the CI | http://wordpress-dev.localhost:3013/dev/wordpress-site/actions |
+| CI runs | http://wordpress-dev.localhost:3013/dev/wordpress-site/actions |
 
 The administrator `dev` logs in at `/wp/wp-admin/`. `start` prints the passwords, and they are in `.env`.
 
-All commands are in the [main README](../README.md#commands), and
-[your first change](../docs/first-change.md) goes through them one by one.
-[Websites](../docs/websites.md) is the long version of this page: deployments, migrations,
-going back and backups.
+All commands are listed in the [main README](../README.md#commands), and [your first
+change](../docs/first-change.md) walks through them step by step.
+[Websites](../docs/websites.md) covers this page in more detail: deployments, migrations,
+rollbacks and backups.
 
 ## The project
 
-`start` makes the repository `workspace/wordpress-site` of [`template/`](template), a guestbook:
+`start` creates the repository `workspace/wordpress-site` from [`template/`](template), a guestbook:
 
 | | |
 | --- | --- |
@@ -36,19 +36,20 @@ going back and backups.
 | `composer.json`, `composer.lock` | WordPress itself, WP-CLI and all plugins |
 | `tests/` | the rules and the page, with a whole WordPress |
 | `ci/app.sh` | the only script that knows WordPress: how to install, check, build and run it |
-| `ci/e2e.py` | uses the finished website like a visitor; the same in all environments for websites |
-| `ci/`, `.githooks/` | the checks, for you and for the CI |
+| `ci/e2e.py` | exercises the finished website as a visitor would; identical in all website environments |
+| `ci/`, `.githooks/` | the checks, run both locally and by the CI |
 | `.forgejo/workflows/` | `ci` for every change, `release` for tags, `full` every Monday |
 
-A plugin of others comes with Composer, from [WP Packages](https://wp-packages.org/), which has
-the free plugins and themes of wordpress.org:
+Third-party plugins are installed with Composer from [WP
+Packages](https://wp-packages.org/), which mirrors the free plugins and themes of
+wordpress.org:
 
 ```sh
 ./project.sh run composer require wp-plugin/classic-editor
 ```
 
-Add its name to `wp plugin activate` in `ci/app.sh`, so that the deployment switches it on, and
-try it on the dev site:
+Add its name to `wp plugin activate` in `ci/app.sh`, so that the deployment activates it,
+and test it on the dev site:
 
 ```sh
 ./site.sh run ci/app.sh setup
@@ -57,45 +58,50 @@ try it on the dev site:
 
 ## WordPress in a CI
 
-**Nothing is installed with the mouse.** `DISALLOW_FILE_MODS` takes the buttons away: the next
-deployment would remove what they installed, and nobody would know which version it was. The price is
-that updates don't come by themselves. Run `./project.sh run composer update`, and let the CI
-look at it. The workflow `full` tells you every Monday about known holes.
+**Nothing is installed through the browser.** `DISALLOW_FILE_MODS` removes those buttons:
+the next deployment would remove whatever they installed, and nobody would know which
+version it was. The trade-off is that updates are not automatic. Run
+`./project.sh run composer update` and let the CI verify the result. The `full` workflow
+reports known vulnerabilities every Monday.
 
-**WordPress is a package too.** It is in `web/wp/` and not in git. Your code is in `web/content/`.
+**WordPress is also a package.** It resides in `web/wp/` and is not tracked by git. Your
+code resides in `web/content/`.
 
-**Settings are in the database**, and there is no export as in Drupal. What the website can't do
-without belongs in `setup` of `ci/app.sh`, as a command of WP-CLI.
+**Settings are stored in the database**, and there is no export as in Drupal. Settings the
+website depends on belong in the `setup` function of `ci/app.sh`, as WP-CLI commands.
 
-**Some names are taken.** A form with a field called `name`, `year` or `page` gets a 404, as
-WordPress takes them for a search. Put something of yours in front: `author_name`.
+**Some names are reserved.** A form with a field named `name`, `year` or `page` returns a
+404, as WordPress interprets them as query variables. Prefix them with your own name, e.g.
+`author_name`.
 
-**PHP 8.5, not 8.6.** Alpine 3.25 has 8.5. PHP 8.6 is only in the packages that Alpine is still
-testing. When a stable Alpine has it, replace `php85` in `images/toolbox.Dockerfile` and
-`images/apache.sh`. phpMyAdmin runs with the PHP 8.3 that it needs there.
+**PHP 8.5, not 8.6.** Alpine 3.25 ships PHP 8.5; PHP 8.6 is available only in Alpine's
+testing repository. Once a stable Alpine release includes it, replace `php85` in
+`images/toolbox.Dockerfile` and `images/apache.sh`. phpMyAdmin runs with PHP 8.3, which it
+requires there.
 
 
 ### Alternatives
 
-- **[Bedrock](https://roots.io/bedrock/)** has the same order of files, and more settings. The
-  template here is a small version of the idea.
-- **[wp-env](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/)**
-  starts a WordPress in Docker to try one plugin.
-- **[WPackagist](https://wpackagist.org/)** is the older source of plugins for Composer.
-- **[`drupal-dev`](../drupal-dev)**, if settings should go through a review.
+- **[Bedrock](https://roots.io/bedrock/)** uses the same file layout, with more settings.
+  The template here is a reduced version of the same idea.
+-
+  **[wp-env](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/)**
+  starts WordPress in Docker for testing a single plugin.
+- **[WPackagist](https://wpackagist.org/)** is the older Composer source for plugins.
+- **[`drupal-dev`](../drupal-dev)**, if settings changes should go through review.
 
 ## Images
 
-| Image | Made of |
+| Image | Contents |
 | --- | --- |
 | `wordpress-dev/toolbox` | [`aljazmc/actions-alpine`](https://hub.docker.com/r/aljazmc/actions-alpine) 3.25, with Apache, PHP 8.5, Composer, MariaDB and phpMyAdmin from Alpine |
 | `wordpress-dev/forge` | [`aljazmc/actions-alpine`](https://hub.docker.com/r/aljazmc/actions-alpine), with Forgejo and its runner from Alpine |
 
-The toolbox is for your work, for the CI and for the website, so all three have the same
-PHP, Apache and MariaDB. To add a program, add it to
+The toolbox serves your work, the CI and the website, so all three use the same PHP, Apache
+and MariaDB. To add a program, add it to
 [`images/toolbox.Dockerfile`](images/toolbox.Dockerfile) and run `./project.sh start`.
 
 ## License
 
-The files here are under the [MIT license](../LICENSE). [WordPress](https://wordpress.org/about/license/) is
+The files in this directory are released under the [MIT License](../LICENSE). [WordPress](https://wordpress.org/about/license/) is
 under the GPL-2.0-or-later, and so is a website as a whole, if you hand it to others.
