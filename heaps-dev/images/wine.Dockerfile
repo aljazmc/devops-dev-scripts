@@ -2,7 +2,7 @@
 ## image of its own, as Wine is twice as big as everything else that the games need.
 FROM aljazmc/actions-debian:13.8-20261217@sha256:91ad6b7a05bdec457efd910062f76071c778b6ca05c528c89f5e64abe331dc9e AS actions
 
-FROM aljazmc/wine-debian:11.23-20261214@sha256:ba244138aa5456a7630dccf8f8204615a65d4945e39262efc8bb5ac6f8000dd5
+FROM aljazmc/wine-debian:11.23-20261217@sha256:7baf7aaffec60c9a672c03ed2403b4afabdbefc443a19a607cd29a1a5f1bce0f
 
 USER root
 

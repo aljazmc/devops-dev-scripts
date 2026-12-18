@@ -4,11 +4,11 @@
 ## It is for x86-64 only, as the JIT of HashLink is.
 FROM aljazmc/actions-debian:13.8-20261217@sha256:91ad6b7a05bdec457efd910062f76071c778b6ca05c528c89f5e64abe331dc9e AS actions
 
-FROM aljazmc/heaps-buildformac:2.1.0-20261214@sha256:01ee1737a04b7648efa528a766ea2c645351c269444e311c0c6f5997635848a9 AS macos
+FROM aljazmc/heaps-buildformac:2.1.0-20261218@sha256:ae64a8e8e1338934414949d27909a2b1e0c4f1b82afbe832f6255b4dbacff16a AS macos
 
-FROM aljazmc/heaps-buildforwindows:2.1.0-20261214@sha256:84371c07e4c6811a91c530ca3c80d12328944641d396696c5ff1be77c70599fa AS windows
+FROM aljazmc/heaps-buildforwindows:2.1.0-20261218@sha256:c01293581c1c46fcfb240e2139887e25b26c5f48f65123cf954dda6d3b1ab967 AS windows
 
-FROM aljazmc/heaps-buildforlinux:2.1.0-20261214@sha256:10955b2c22727fe47c10b32f227e2fec95f7d0a3215cb84e778351320bbae3dd
+FROM aljazmc/heaps-buildforlinux:2.1.0-20261218@sha256:8833a877f299f52d42e4d0fea6741ce594db33335e3392dcbfb67316fbec718f
 
 USER root
 

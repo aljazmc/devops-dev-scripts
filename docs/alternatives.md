@@ -43,7 +43,7 @@ The same job in two of them, to compare. Woodpecker:
 when: { event: pull_request }
 steps:
   build:
-    image: aljazmc/libreoffice-debian:26.8.3.1-20261214
+    image: aljazmc/libreoffice-debian:26.8.3.1-20261218
     commands:
       - ci/build.sh pdf
 ```
@@ -52,7 +52,7 @@ GitLab CI:
 
 ```yaml
 build:
-  image: aljazmc/libreoffice-debian:26.8.3.1-20261214
+  image: aljazmc/libreoffice-debian:26.8.3.1-20261218
   rules: [{ if: $CI_PIPELINE_SOURCE == "merge_request_event" }]
   script:
     - ci/build.sh pdf

@@ -3,7 +3,7 @@
 ## workflow need on top, git and Node.js, from Debian and from aljazmc/actions-debian.
 FROM aljazmc/actions-debian:13.8-20261217@sha256:91ad6b7a05bdec457efd910062f76071c778b6ca05c528c89f5e64abe331dc9e AS actions
 
-FROM aljazmc/libreoffice-debian:26.8.3.1-20261214@sha256:ece6e826941df742691eae5b3e3793d17d382f9eab8b710b751433ce000edabb
+FROM aljazmc/libreoffice-debian:26.8.3.1-20261218@sha256:09584b5287101b46e4c203d48dc04d07320c0c543fbd725473bd619cb853e8d4
 
 USER root
 

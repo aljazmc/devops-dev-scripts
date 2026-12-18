@@ -3,7 +3,7 @@
 ## workflow need on top, git and Node.js, from Debian and from aljazmc/actions-debian.
 FROM aljazmc/actions-debian:13.8-20261217@sha256:91ad6b7a05bdec457efd910062f76071c778b6ca05c528c89f5e64abe331dc9e AS actions
 
-FROM aljazmc/blender-debian:5.2.3-20261214@sha256:80a857ce656382d47072271d42b5356eefd83cd13e31630e7a1b3d85c5f165cc
+FROM aljazmc/blender-debian:5.2.3-20261218@sha256:b9c5170e76268c43d7fcbf278608686ae35223b1b757f395a96c4135d3a07efe
 
 USER root
 

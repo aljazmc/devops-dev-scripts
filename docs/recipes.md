@@ -249,7 +249,7 @@ changes until you want it to. To move to a newer one:
    [hub.docker.com/u/aljazmc](https://hub.docker.com/u/aljazmc), and its digest:
 
    ```sh
-   docker buildx imagetools inspect aljazmc/libreoffice-debian:26.8.3.1-20261214
+   docker buildx imagetools inspect aljazmc/libreoffice-debian:26.8.3.1-20261218
    ```
 
 2. Change the tag **and** the digest. Docker uses the digest; the tag is for people.
