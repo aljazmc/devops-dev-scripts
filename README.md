@@ -113,7 +113,7 @@ Run them in the directory of the environment.
 | `./project.sh pr` | pushes your branch and opens a pull request |
 | `./project.sh ci` | waits for the CI of your commit, and shows the log if it fails |
 | `./project.sh import <repository> [name]` | brings your own repository |
-| `./project.sh clean` | removes everything, after asking |
+| `./project.sh clean` | removes everything, without asking |
 
 The environments for games have one more: `./desktop.sh <command>` runs a command of the
 toolbox [with windows on your desktop](docs/games.md#on-your-desktop), such as a game or the
