@@ -149,6 +149,7 @@ start() {
         echo "The environment has not started, see ./project.sh logs." >&2
         exit 1
     fi
+    signing
 
     if [[ ! -d workspace/$DEFAULT_REPO ]]; then
         REPO=$DEFAULT_REPO
@@ -164,10 +165,26 @@ start() {
 Forge:      $ADDRESS (user $FORGE_USER, password $FORGE_PASSWORD)
 Runs:       $ADDRESS/$FORGE_USER/$DEFAULT_REPO/actions
 Website:    http://$ENVIRONMENT.localhost:$SITE_PORT (after the first run on main)
-Repository: workspace/$DEFAULT_REPO"
+Repository: workspace/$DEFAULT_REPO
+Releases:   signed by release.key, which only you should have; release.pub checks them"
     [[ ! -f site.sh ]] || echo "Dev site:   http://dev.$ENVIRONMENT.localhost:$DEV_PORT (your files, after it has installed the packages)
 Database:   http://admin.$ENVIRONMENT.localhost:$ADMIN_PORT (user dev, password $DEV_PASSWORD)"
     [[ -z $LOGIN ]] || echo "Login:      $LOGIN on both sites (user $FORGE_USER, password $ADMIN_PASSWORD)"
+
+}
+
+signing() {
+
+    ## the key that signs releases, made once, next to .env. The forge keeps it as the secret SIGNING_KEY
+    ## of your user, which all your repositories have, and release.pub checks the signatures.
+    if [[ ! -f release.key ]]; then
+        (umask 077; toolbox openssl genpkey -algorithm ed25519 < /dev/null > release.key.new)
+        mv release.key.new release.key
+        toolbox openssl pkey -pubout < release.key > release.pub
+    fi
+    # shellcheck disable=SC2016 # $key is the one of jq
+    toolbox jq --null-input --rawfile key /dev/stdin '{ data: $key }' < release.key \
+        | api user/actions/secrets/SIGNING_KEY --request PUT --data @- > /dev/null
 
 }
 
@@ -334,11 +351,11 @@ clean() {
         | xargs --no-run-if-empty docker rm --force --volumes > /dev/null
     compose --profile toolbox down --volumes --rmi local --remove-orphans
     ## Compose leaves a volume that it didn't create, such as the one of a restored backup
-    docker volume rm --force "$ENVIRONMENT"_{forge,runner,credentials,site,data,database} > /dev/null
+    docker volume rm --force "$ENVIRONMENT"_{forge,runner,credentials,site,ci,data,database} > /dev/null
     docker image ls --format '{{.Repository}}:{{.Tag}}' "$ENVIRONMENT/*" \
         | xargs --no-run-if-empty docker image rm > /dev/null 2>&1 || true
 
-    rm -rf .env workspace
+    rm -rf .env workspace release.key release.pub
 
 }
 

@@ -62,7 +62,8 @@ DEFAULT_PUSH_CREATE_PRIVATE = false
 
 [actions]
 ENABLED = true
-DEFAULT_ACTIONS_URL = https://data.forgejo.org
+## a workflow takes actions from this forge only, and never from the internet
+DEFAULT_ACTIONS_URL = self
 ARTIFACT_RETENTION_DAYS = 14
 LOG_RETENTION_DAYS = 90
 

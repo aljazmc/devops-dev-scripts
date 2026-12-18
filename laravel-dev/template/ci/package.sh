@@ -17,7 +17,8 @@ done
 git log -1 --format='%h %s' > "$work/VERSION"
 git diff --quiet HEAD || echo "$(git rev-parse --short HEAD) with changes" > "$work/VERSION"
 
-export XDG_CACHE_HOME=$PWD/.cache npm_config_cache=$PWD/.cache/npm
+## the downloads of the packages: those of the CI in /ci, or else here
+export XDG_CACHE_HOME=${XDG_CACHE_HOME:-$PWD/.cache} npm_config_cache=${npm_config_cache:-$PWD/.cache/npm}
 (cd "$work" && ci/app.sh build && rm -rf .forgejo .githooks tests .cache)
 
 mkdir -p build

@@ -10,9 +10,9 @@ They go from easy to hard. Each says where to look if you are stuck.
 1. **Follow a run.** Make [your first change](first-change.md), then open its run on the
    forge and unfold every step. Which one takes the longest?
 2. **Hit the cache.** Start the workflow `ci` again by hand, at *Actions → ci → Run
-   workflow*. Find `Cache restored` and `Skipping` in the log of a build. Now change one
-   character in a script, and find `Cache not found`. *(See
-   [the cache](how-it-works.md#the-cache-and-why-it-has-no-restore-keys).)*
+   workflow*. Find `Restored build from the cache` and `Skipping` in the log of a build. Now
+   change one character in a script, and find `No cache … yet`. *(See
+   [the cache](how-it-works.md#the-cache-and-why-it-takes-no-older-key).)*
 3. **Be refused.** Try to commit `fixed stuff`. Then go round the hook with `--no-verify`,
    open a pull request, and see who catches you now.
 
@@ -41,7 +41,7 @@ They go from easy to hard. Each says where to look if you are stuck.
 11. **Deploy from a branch.** Change `if:` of the job `deploy` on a branch, and push it. It
     works. Why is that a problem, and who could prevent it? *(See [what is not
     protected](security.md#what-is-not-protected).)*
-12. **Remember too much.** Add `restore-keys: build-` to the cache, change the colour of
+12. **Remember too much.** Take the hash out of the key of the cache, change the colour of
     something, and look at the website. Explain what you see.
 
 ## Games

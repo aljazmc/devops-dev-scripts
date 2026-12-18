@@ -37,9 +37,10 @@ what is missing:
 - [`forge.Dockerfile`](../libreoffice-dev/images/forge.Dockerfile) installs Forgejo and its
   runner, which are packages of Alpine, signed by Alpine.
 - [`toolbox.Dockerfile`](../libreoffice-dev/images/toolbox.Dockerfile) installs git and
-  curl from Debian, and copies Node.js from `aljazmc/actions-debian`. The software images
-  have neither, but the usual actions, such as `actions/checkout`, are programs for
-  Node.js and call git.
+  curl from Debian, Node.js from `aljazmc/actions-debian`, and
+  [`checkout`](../libreoffice-dev/images/checkout), which fetches the commit of a job with
+  git. Node.js is there for the actions of others, if you want some; the workflows here use
+  none, so a job pulls its image and nothing else.
 
 The toolboxes for websites start from `aljazmc/actions-alpine`, or for Django
 `aljazmc/actions-debian`, and the rest is packages.
@@ -61,13 +62,14 @@ a distribution, so a new version of Forgejo comes when Alpine has it.
    the workflows whose `on:` fits.
 4. **The runner** asks the forge for jobs every two seconds. It calls the forge and never
    the other way round, so a runner works behind a firewall, on a laptop, anywhere.
-5. **The runner starts a container** with the image of the label in `runs-on:`, copies the
-   actions into it, runs the steps, sends the log, and removes the container. Every job
-   begins with an empty directory. That is why each has a checkout step.
+5. **The runner starts a container** with the image of the label in `runs-on:`, runs the
+   steps, sends the log, and removes the container. Every job begins with an empty
+   directory. That is why each starts with `checkout`.
 6. **`lint`** comes first: it takes seconds, and nobody has to wait for a build of code
    with a typing error.
 7. **`build`** is a *matrix*: one job for each format, side by side.
-8. **Artifacts** carry the files from `build` to `deploy`, as the jobs share nothing else.
+8. **[`ci/store.sh`](../libreoffice-dev/template/ci/store.sh)** carries the files from `build` to `deploy`,
+   in the volume `/ci`, as the jobs share nothing else.
 9. **`deploy`** runs for `main` only, and writes to the volume of the website. A website with
    a database [takes more care](websites.md#how-a-deployment-works).
 
@@ -105,14 +107,16 @@ the workflow [`full`](../libreoffice-dev/template/.forgejo/workflows/full.yml) o
 Fast feedback that finds nearly everything, with a slow check behind it, beats a perfect
 check that everyone waits for.
 
-### The cache, and why it has no `restore-keys`
+### The cache, and why it takes no older key
 
-`project.sh` skips files that exist already. So if the cache brings back `build/`, the job
+The cache is a directory in the volume `/ci`, which every job has; `ci/store.sh restore`
+and `save` copy `build/` from and to it. `project.sh` skips files that exist already. So
+if the cache brings back `build/`, the job
 is done in a moment. The key contains a hash of all scripts: any change makes a new key,
 and everything is built again.
 
-Examples on the internet often add `restore-keys:`, which takes an older cache if there is
-no exact one. For downloads that's right. Here it would be a bug: the old picture would be
+Examples on the internet often add `restore-keys:` to the action for caches, which takes
+an older cache if there is no exact one. For downloads that's right. Here it would be a bug: the old picture would be
 skipped as "already exists", tested, and deployed as new.
 
 ### Tests open the files
@@ -125,8 +129,8 @@ one colour? Is there sound? Of [games](games.md#how-the-builds-are-tested), it s
 
 ### One address, inside and outside
 
-Forgejo hands out its own address, `ROOT_URL`, to browsers and to jobs: the action that
-uploads artifacts gets a signed address to send them to. With `localhost` that fails, as
+Forgejo hands out its own address, `ROOT_URL`, to browsers and to jobs: links in mails,
+in the API and in the variables of a job point there. With `localhost` that fails, as
 `localhost` in a job is the job. So the forge is `libreoffice-dev.localhost`:
 
 - your browser sends every name that ends in `.localhost` to your own computer;
@@ -152,7 +156,7 @@ once, when it is new, as there is no setting for it.
 ### Files belong to you
 
 The toolbox runs with your user id, so what it writes to `workspace/` is yours. Jobs run
-as root of their container, as the actions expect it, but they have no access to your
+as root of their container, as images for CI expect it, but they have no access to your
 files: they get a checkout of their own.
 
 ## Where things are
@@ -161,8 +165,10 @@ files: they get a checkout of their own.
 | --- | --- |
 | your repositories | `workspace/` |
 | settings and the password | `.env`, readable by you only |
-| the data of the forge: repositories, pull requests, artifacts, logs | volume `<environment>_forge` |
-| the cache and the downloaded actions | volume `<environment>_runner`, and the container of the runner |
+| the data of the forge: repositories, pull requests, releases, secrets, logs | volume `<environment>_forge` |
+| the caches of the CI, and the files that jobs hand on | volume `<environment>_ci` |
+| the key that signs releases, and the one that checks them | `release.key`, readable by you only, and `release.pub` |
+| the state of the runner | volume `<environment>_runner` |
 | the registration of the runner | volume `<environment>_credentials` |
 | the website | volume `<environment>_site` |
 | of a website with a database: releases, backups, uploads | volume `<environment>_data` |

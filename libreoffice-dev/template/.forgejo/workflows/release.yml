@@ -9,11 +9,10 @@ jobs:
   release:
     runs-on: toolbox
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
+      - run: checkout --history
       - run: ./project.sh all pdf
       - run: python3 -m unittest -v tests/test_exports.py
       - run: ci/release.sh "$GITHUB_REF_NAME"
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}

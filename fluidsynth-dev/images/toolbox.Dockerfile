@@ -12,7 +12,7 @@ RUN apt-get update \
     && apt-get dist-clean
 
 COPY --from=actions /usr/local/bin/node /usr/local/bin/node
-COPY git-credential-forge /usr/local/bin/
+COPY checkout git-credential-forge /usr/local/bin/
 
 ## the repository belongs to you and not to the user of the container, which git refuses otherwise
 RUN git config --system credential.helper forge \

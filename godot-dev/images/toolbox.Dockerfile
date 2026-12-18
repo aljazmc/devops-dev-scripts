@@ -21,7 +21,7 @@ COPY --from=actions /usr/local/bin/node /usr/local/bin/ruff /usr/local/bin/
 COPY --from=windows /usr/local/share/godot/export_templates /usr/local/share/godot/export_templates
 COPY --from=macos /usr/local/share/godot/export_templates /usr/local/share/godot/export_templates
 COPY --from=macos /usr/local/bin/makedmg.sh /usr/local/bin/
-COPY git-credential-forge /usr/local/bin/
+COPY checkout git-credential-forge /usr/local/bin/
 
 ## the repository belongs to you and not to the user of the container, which git refuses otherwise
 RUN git config --system credential.helper forge \

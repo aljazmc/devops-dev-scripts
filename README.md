@@ -89,11 +89,12 @@ its software in a CI.
 | Early feedback | `./project.sh check` runs the same before you push, and git hooks check the commits |
 | Fast pipelines | only changed projects are built, formats in parallel, and results are cached |
 | Continuous delivery | a tag becomes a release with files, checksums and notes, see [`release.yml`](libreoffice-dev/template/.forgejo/workflows/release.yml) |
+| Signed releases | the checksums of a release are signed with a key of your environment, `release.key`, and `release.pub` checks them |
 | Continuous deployment | `main` goes to the website without a hand |
 | Safe changes of a database | a backup before every deployment, a try on another port, and the old release if it fails, see [websites](docs/websites.md#how-a-deployment-works) |
 | Scheduled checks | a full build of everything every Monday, see [`full.yml`](libreoffice-dev/template/.forgejo/workflows/full.yml) |
 | Everything as code | the servers, images, pipelines and settings are files in this repository |
-| Reproducible builds | images pinned by digest, actions by commit |
+| Reproducible builds | images pinned by digest, and no actions: a job pulls nothing but its image |
 | Least privilege | jobs without the socket of Docker, with few capabilities and limits for memory and CPUs, see [security](docs/security.md) |
 
 ## Commands
@@ -187,7 +188,7 @@ Games have [another way in](docs/games.md#one-that-you-have-already), and so hav
 | `range of CPUs is from 0.01 to …` | `JOB_CPUS` is more than your computer has. |
 | `No run for …` | `ci.yml` runs for `main` and for pull requests. Open one: `./project.sh pr`. |
 | The push is refused by a hook | It ran `ci/lint.sh`, and its messages are above. `git push --no-verify` skips it; the CI doesn't. |
-| Actions can't be downloaded | The first run of an action needs the internet, for data.forgejo.org. Later runs use the copy of the runner. |
+| A release has no `SHA256SUMS.sig` | The forge lost the secret `SIGNING_KEY`. `./project.sh start` gives it back. |
 | `There is no desktop` or no window opens | `./desktop.sh` needs `DISPLAY`, so run it in a terminal of your desktop and not over SSH. |
 | A game draws slowly | The container has no access to your graphics card, see [on your desktop](docs/games.md#on-your-desktop). |
 | The dev site says `The dev site installs its packages` | It is still busy, or it failed: `./project.sh logs dev`. |

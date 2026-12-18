@@ -11,6 +11,6 @@ jobs:
   build:
     runs-on: toolbox
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: checkout
       - run: ./project.sh all all
       - run: python3 -m unittest -v tests/test_exports.py

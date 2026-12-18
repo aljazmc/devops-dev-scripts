@@ -16,7 +16,7 @@ RUN apk add --no-cache \
     && ln -sf php85 /usr/bin/php \
     && install -d -o 1000 -g 1000 /data /site /var/lib/database
 
-COPY admin.sh apache.sh database.sh dev.sh git-credential-forge maintenance.py serve.sh /usr/local/bin/
+COPY admin.sh apache.sh checkout database.sh dev.sh git-credential-forge maintenance.py serve.sh /usr/local/bin/
 COPY phpmyadmin.php /etc/phpmyadmin/config.inc.php
 
 ## the repository belongs to you and not to the user of the container, which git refuses otherwise

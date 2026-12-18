@@ -13,19 +13,16 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  ## the downloads of Composer, npm and pip, kept for the next jobs in the volume /ci
+  XDG_CACHE_HOME: /ci/packages
+  npm_config_cache: /ci/packages/npm
+
 jobs:
   lint:
     runs-on: toolbox
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      ## downloads of packages, and nothing that was built: so an older cache is welcome
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .cache
-          key: packages-${{ hashFiles('composer.lock', 'package-lock.json', 'requirements*.txt', 'ci/app.sh') }}
-          restore-keys: packages-
+      - run: checkout --history
       - run: ci/lint.sh
       - name: Check the commit messages
         if: github.event_name == 'pull_request'
@@ -35,12 +32,7 @@ jobs:
     needs: lint
     runs-on: toolbox
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .cache
-          key: packages-${{ hashFiles('composer.lock', 'package-lock.json', 'requirements*.txt', 'ci/app.sh') }}
-          restore-keys: packages-
+      - run: checkout
       - run: ci/build.sh test
 
   ## packs the website once. What is tested here is what deploy gets, bit for bit.
@@ -48,18 +40,9 @@ jobs:
     needs: lint
     runs-on: toolbox
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .cache
-          key: packages-${{ hashFiles('composer.lock', 'package-lock.json', 'requirements*.txt', 'ci/app.sh') }}
-          restore-keys: packages-
+      - run: checkout
       - run: ci/build.sh release
-      - uses: forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
-        with:
-          name: site
-          path: build
-          retention-days: 7
+      - run: ci/store.sh put site build
 
   deploy:
     needs: [test, release]
@@ -70,9 +53,6 @@ jobs:
       volumes:
         - laravel-dev_site:/site
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: forgejo/download-artifact@1314311ddb542af343a82d478ac786ceada4143a # v5
-        with:
-          name: site
-          path: build
+      - run: checkout
+      - run: ci/store.sh get build site
       - run: ci/deploy.sh build/site.tar.gz /site

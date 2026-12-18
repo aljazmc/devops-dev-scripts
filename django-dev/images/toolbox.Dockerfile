@@ -13,7 +13,7 @@ RUN apt-get update \
     && apt-get dist-clean \
     && install -d -o 1000 -g 1000 /data /site /var/lib/database
 
-COPY admin.sh database.sh dev.sh git-credential-forge maintenance.py serve.sh /usr/local/bin/
+COPY admin.sh checkout database.sh dev.sh git-credential-forge maintenance.py serve.sh /usr/local/bin/
 
 ## the repository belongs to you and not to the user of the container, which git refuses otherwise
 RUN git config --system credential.helper forge \

@@ -8,6 +8,7 @@ repository on a branch, as in [your first change](first-change.md). The ones for
 
 - [Protect `main`](#protect-main)
 - [Use a secret](#use-a-secret)
+- [Check a release](#check-a-release)
 - [Add a format to the CI](#add-a-format-to-the-ci)
 - [Compare two versions of the software](#compare-two-versions-of-the-software)
 - [Run a workflow without the forge](#run-a-workflow-without-the-forge)
@@ -53,6 +54,21 @@ it would become part of the script, with every special character in it.
 
 The token of the job, `${{ github.token }}`, is there without any setup. The workflow
 `release` uses it, and it ends with the job.
+
+## Check a release
+
+`./project.sh start` makes a key once, `release.key`, and gives it to the forge as the
+secret `SIGNING_KEY` of your user. The workflow `release` signs `SHA256SUMS` with it. Who
+has the files of a release and your `release.pub` checks that they come from you:
+
+```sh
+openssl pkeyutl -verify -pubin -inkey release.pub -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig
+sha256sum --check SHA256SUMS
+```
+
+Hand `release.pub` out, keep `release.key`: a new one would make the old signatures
+useless to check. `./project.sh clean` removes both. The secret reaches every workflow that
+asks for it, on any branch, so see [what is not protected](security.md#what-is-not-protected).
 
 ## Add a format to the CI
 
@@ -101,7 +117,7 @@ jobs:
       - run: python3 -m unittest -v tests/test_exports.py
 ```
 
-It also shows what `actions/checkout` does for you, and that a job works without it. The
+It also shows what `checkout` does for you, and that a job works without git. The
 image has no tag here, so it is always the newest: for a comparison that's the point, for
 everything else pin it.
 
@@ -126,11 +142,12 @@ docker run --rm --group-add "$(stat --format %g /var/run/docker.sock)" \
     --volume "$PWD/workspace/libreoffice-scripts:/repo" --workdir /repo \
     libreoffice-dev/forge forgejo-runner exec --event workflow_dispatch \
     --workflows .forgejo/workflows/full.yml --image libreoffice-dev/toolbox \
-    --container-opts --user=root --default-actions-url https://data.forgejo.org
+    --container-opts --user=root
 ```
 
-Both skip the checkout and take your files as they are, uncommitted changes included.
-Workflows that need the forge, for artifacts or releases, can't run like this.
+Both take your files as they are, uncommitted changes included: `checkout` sees the
+repository and does nothing. Workflows that need the forge or the volume `/ci`, for
+`ci/store.sh` or releases, can't run like this.
 
 ## Run more jobs at once
 
@@ -178,17 +195,21 @@ The workflows run on GitHub with few changes:
 | --- | --- |
 | `.forgejo/workflows/` | `.github/workflows/`; Forgejo reads that too if there is no `.forgejo/workflows/` |
 | `runs-on: toolbox` | `runs-on: ubuntu-latest`, and `container: aljazmc/libreoffice-debian:…`; git, curl and jq have to be installed in a step |
-| `forgejo/upload-artifact`, `forgejo/download-artifact` | `actions/upload-artifact`, `actions/download-artifact` |
+| `checkout` | `actions/checkout` |
+| `ci/store.sh restore`, `save` | `actions/cache` |
+| `ci/store.sh put`, `get` | `actions/upload-artifact`, `actions/download-artifact` |
 | `ci/release.sh` | `gh release create "$GITHUB_REF_NAME" build/*`, as the API differs |
 | the volume of the website | GitHub Pages, with `actions/deploy-pages` |
 
-The scripts in `ci/` and the tests stay as they are, except for `ci/release.sh`. That's
+The scripts in `ci/` and the tests stay as they are, except for `ci/release.sh` and
+`ci/store.sh`. That's
 what they are for.
 
 ## Back up and restore
 
 The forge is one volume, with the repositories, pull requests, releases and the secrets
-that encrypt the rest. Your password is in `.env`. Stop the forge first, so that its
+that encrypt the rest. Your password is in `.env`, and the key of the releases in
+`release.key`. Stop the forge first, so that its
 database is at rest:
 
 ```sh
@@ -196,14 +217,14 @@ database is at rest:
 docker run --rm --user root --volume libreoffice-dev_forge:/data:ro \
     --volume "$PWD:/backup" --entrypoint tar libreoffice-dev/forge \
     -czf /backup/workspace/forge.tar.gz -C /data .
-cp workspace/forge.tar.gz .env ~/backups/     # anywhere outside this directory
+cp workspace/forge.tar.gz .env release.key release.pub ~/backups/     # anywhere outside this directory
 ./project.sh start
 ```
 
 To restore it, on this computer or another, after a `clean`:
 
 ```sh
-cp ~/backups/.env .
+cp ~/backups/.env ~/backups/release.key ~/backups/release.pub .
 docker volume create libreoffice-dev_forge
 docker run --rm --user root --volume libreoffice-dev_forge:/data \
     --volume ~/backups:/backup:ro --entrypoint tar \

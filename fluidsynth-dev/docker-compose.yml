@@ -54,6 +54,7 @@ services:
             FORGE_URL: http://forge:${FORGE_PORT}
             NETWORK: fluidsynth-dev_default
             SITE_VOLUME: fluidsynth-dev_site
+            CI_VOLUME: fluidsynth-dev_ci
             RUNNER_CAPACITY: ${RUNNER_CAPACITY}
             JOB_MEMORY: ${JOB_MEMORY}
             JOB_CPUS: ${JOB_CPUS}
@@ -110,6 +111,7 @@ services:
 
 volumes:
     forge:
+    ci:
     runner:
     credentials:
     site:

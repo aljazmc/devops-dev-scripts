@@ -25,7 +25,7 @@ COPY --from=macos /usr/local/hashlink-macos /usr/local/hashlink-macos
 COPY --from=macos /usr/src/hashlink /usr/src/hashlink-macos
 COPY --from=macos /usr/local/bin/bundle.sh /usr/local/bin/bundle-macos.sh
 COPY --from=macos /usr/local/bin/makedmg.sh /usr/local/bin/
-COPY git-credential-forge /usr/local/bin/
+COPY checkout git-credential-forge /usr/local/bin/
 
 ENV HASHLINK_WIN64=/usr/local/hashlink-win64 \
     HASHLINK_MACOS=/usr/local/hashlink-macos \

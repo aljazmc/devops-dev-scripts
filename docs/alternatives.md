@@ -108,7 +108,9 @@ script does what has an order.
 
 ## Artifacts and packages
 
-**Chosen: the artifacts of a run** to pass files on, and **releases** to hand them out.
+**Chosen: a volume, `/ci`,** to pass files on and to cache them, and **releases** to hand
+them out. The actions for artifacts and caches would do the same, but have to be
+downloaded, and need the forge and the runner to serve them.
 
 - The forge also has a [package registry](https://forgejo.org/docs/latest/user/packages/),
   for containers, Python, npm, Debian and plain files. Take it for things that other

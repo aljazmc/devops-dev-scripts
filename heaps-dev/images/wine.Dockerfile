@@ -11,6 +11,7 @@ RUN apt-get update \
     && apt-get dist-clean
 
 COPY --from=actions /usr/local/bin/node /usr/local/bin/node
+COPY checkout /usr/local/bin/
 
 ## no Mono and no Gecko: the games need neither .NET nor a browser, and Wine would ask in a window
 ## whether to download them, and wait for an answer

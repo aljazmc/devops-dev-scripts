@@ -17,10 +17,11 @@ most, so here is what this repository does, and what it doesn't.
 | Someone registers on the forge | registration is off |
 | The password is guessed | it is random, in `.env`, which only you can read |
 | A job controls Docker, and with it your computer | jobs don't get the socket of Docker |
-| A workflow mounts `/` or the credentials of the runner | `valid_volumes` allows the volume of the website only; the runner ignores all others, and `--privileged` too |
+| A workflow mounts `/` or the credentials of the runner | `valid_volumes` allows the volume of the website and `/ci` only; the runner ignores all others, and `--privileged` too |
 | A job uses up the computer | limits for memory, CPUs and processes |
 | A job gains more rights | `no-new-privileges`, and all capabilities dropped but five that package managers and git need |
-| An image or an action is replaced by another | images are pinned by digest, actions by commit |
+| An image or an action is replaced by another | images are pinned by digest, and no action is downloaded: the forge serves none but its own |
+| A release is replaced on its way | its checksums are signed with `release.key`, see [check a release](recipes.md#check-a-release) |
 
 Don't believe it, try it. Push this to a branch as `.forgejo/workflows/probe.yml`, and read
 the log on the forge:
@@ -57,7 +58,12 @@ the capabilities `cb`, which is not many. A privileged container would have `1ff
   the container `site`, with its password. So whoever can deploy can read the data.
 - **The dev site and the website share one database server**, with separate users. The dev site shows
   errors with all details, and its secret isn't secret. It is for you only.
-- **Jobs reach the internet and the forge**, as they download actions.
+- **Jobs reach the internet and the forge.** They need only the forge, but packages of
+  Composer, npm and pip come from the internet, as do the images.
+- **Every workflow can sign.** The secret `SIGNING_KEY` reaches a workflow of any branch
+  that asks for it. A signature says that a release came from your forge, not that it was
+  reviewed.
+- **Jobs share `/ci`.** A job of one branch can put files into the cache of another.
 - **`./desktop.sh` shares your screen**, in the environments for games. A program in that
   container can read your keys and see your windows, as with X11 outside of one. It is for
   your own game and editor. Jobs never get the screen; they draw on one in memory.

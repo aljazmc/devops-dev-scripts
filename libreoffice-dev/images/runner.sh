@@ -10,6 +10,7 @@ token=$(sed -n 's/^token=//p' /credentials/runner)
 
 umask 077
 
+## /ci: the volume where ci/store.sh keeps caches and the files that jobs hand on.
 ## --user=root: the checkout belongs to root, so the steps have to run as root too. It is root of the
 ## container only: without capabilities that matter, without the socket of Docker, and within limits.
 cat << YAML > /data/config.yml
@@ -27,14 +28,13 @@ container:
   privileged: false
   docker_host: "-"
   force_pull: false
-  options: --user=root --security-opt=no-new-privileges --cap-drop=ALL --cap-add=CHOWN --cap-add=DAC_OVERRIDE --cap-add=FOWNER --cap-add=SETUID --cap-add=SETGID --memory=$JOB_MEMORY --cpus=$JOB_CPUS --pids-limit=2048
+  options: --user=root --security-opt=no-new-privileges --cap-drop=ALL --cap-add=CHOWN --cap-add=DAC_OVERRIDE --cap-add=FOWNER --cap-add=SETUID --cap-add=SETGID --memory=$JOB_MEMORY --cpus=$JOB_CPUS --pids-limit=2048 --volume=$CI_VOLUME:/ci
   valid_volumes:
     - $SITE_VOLUME
+    - $CI_VOLUME
+## no cache server: the jobs keep their caches in /ci, with ci/store.sh
 cache:
-  enabled: true
-  dir: /data/cache
-  ## the jobs reach the cache under the name of this container
-  host: runner
+  enabled: false
 server:
   connections:
     forge:

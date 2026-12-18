@@ -1,0 +1,27 @@
+#!/bin/sh
+## checkout [--history]: puts the commit of a job into the directory of the job, as the action
+## actions/checkout would, but with git alone: no action has to be downloaded. --history fetches the
+## branches and tags too, for the scripts that compare with older commits.
+set -eu
+
+## Forgejo hands out the address under which your browser reaches it. git takes every name that ends
+## in .localhost for itself, so it asks the container forge instead, on the same port.
+forge=http://forge:${GITHUB_SERVER_URL##*:}
+
+## with act, or forgejo-runner exec, the job starts in your repository already
+[ ! -d .git ] || exit 0
+
+git init --quiet
+git remote add origin "$forge/$GITHUB_REPOSITORY.git"
+## the token of the job, for a repository that isn't public; through the environment, not the arguments
+if [ -n "${GITHUB_TOKEN-}" ]; then
+    export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
+    GIT_CONFIG_VALUE_0="Authorization: token $GITHUB_TOKEN"
+    export GIT_CONFIG_VALUE_0
+fi
+if [ "${1-}" = --history ]; then
+    git fetch --quiet --tags origin '+refs/heads/*:refs/remotes/origin/*' "$GITHUB_SHA"
+else
+    git fetch --quiet --depth 1 origin "$GITHUB_SHA"
+fi
+git checkout --quiet --detach "$GITHUB_SHA"

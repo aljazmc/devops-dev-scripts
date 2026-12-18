@@ -17,9 +17,9 @@ PHP=(drupal joomla laravel wordpress) ## those of them with the same toolbox
 ## what every environment has the same, but for its names, ports, formats and the image of its software
 SHARED=(
     docker-compose.yml project.sh
-    images/forge.Dockerfile images/forge.sh images/git-credential-forge images/runner.sh
+    images/checkout images/forge.Dockerfile images/forge.sh images/git-credential-forge images/runner.sh
     template/.githooks/commit-msg template/.githooks/pre-push
-    template/ci/commits.sh template/ci/release.sh
+    template/ci/commits.sh template/ci/release.sh template/ci/store.sh
 )
 
 ## what only those have the same whose projects are scripts, games or websites
@@ -84,7 +84,7 @@ compare() {
 }
 
 echo "ShellCheck and Ruff"
-mapfile -t scripts < <(git ls-files --cached --others --exclude-standard | grep -E '\.sh$|/\.githooks/|git-credential-forge$')
+mapfile -t scripts < <(git ls-files --cached --others --exclude-standard | grep -E '\.sh$|/\.githooks/|git-credential-forge$|/images/checkout$')
 tools shellcheck "${scripts[@]}" || fail "ShellCheck"
 for environment in *-dev; do
     tools ruff check --quiet --config "$environment/template/ruff.toml" "$environment/template" || fail "Ruff in $environment"
