@@ -1,0 +1,27 @@
+## Every Monday and whenever you start it: looks for known holes in the packages, and runs all
+## tests without a cache. Your code may be the same as last week; what is known about it isn't.
+name: full
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+env:
+  ## the downloads of Composer, npm and pip, kept for the next jobs in the volume /ci
+  XDG_CACHE_HOME: /ci/packages
+  npm_config_cache: /ci/packages/npm
+
+jobs:
+  audit:
+    runs-on: toolbox
+    steps:
+      - run: checkout
+      - run: ci/app.sh install
+      - run: ci/app.sh audit
+
+  build:
+    runs-on: toolbox
+    steps:
+      - run: checkout
+      - run: ci/build.sh test,release

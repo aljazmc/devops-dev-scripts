@@ -1,8 +1,8 @@
 # Websites
 
-Six environments make websites: [`lamp-dev`](../lamp-dev) with plain PHP,
+Seven environments make websites: [`lamp-dev`](../lamp-dev) with plain PHP,
 [`django-dev`](../django-dev), [`drupal-dev`](../drupal-dev),
-[`joomla-dev`](../joomla-dev), [`laravel-dev`](../laravel-dev) and [`wordpress-dev`](../wordpress-dev). Each begins with the
+[`joomla-dev`](../joomla-dev), [`laravel-dev`](../laravel-dev), [`moodle-dev`](../moodle-dev) and [`wordpress-dev`](../wordpress-dev). Each begins with the
 same small guestbook, so you can compare how they do one thing.
 
 A website is harder to deploy than a picture or a game: it runs while you replace it, and
@@ -179,6 +179,7 @@ it. Everything else in a release is replaced by the next one.
 | laravel | `database/migrations/` | `./site.sh run ci/app.sh artisan make:migration <name>` |
 | drupal | `guestbook_update_…()` in `guestbook.install`, and settings in `config/sync/` | write it; `./site.sh run vendor/bin/dr config:export` |
 | joomla | `component/admin/sql/updates/mysql/<version>.sql` | write it, and the same in `install.sql` |
+| moodle | a step in `guestbook/db/upgrade.php`, and the table in `install.xml` | the XMLDB editor of the dev site; raise `version.php` |
 | wordpress | `migrate()` in the plugin, with `dbDelta()` | change the table there |
 
 Three rules save most of the trouble:
@@ -289,22 +290,24 @@ website of any size.
 
 The same guestbook, measured on one computer:
 
-| | lamp | django | laravel | drupal | joomla | wordpress |
-| --- | --- | --- | --- | --- | --- | --- |
-| Language | PHP 8.5 | Python 3.13 | PHP 8.5 | PHP 8.5 | PHP 8.5 | PHP 8.5 |
-| Database | MariaDB | PostgreSQL | MariaDB | MariaDB | MariaDB | MariaDB |
-| Your code, in lines | 220 | 250 | 220 | 260 | 380 | 280 |
-| Packages in production | 0 | 7 | 74 | 67 | Joomla itself | 46 |
-| The archive | 28 KB | 15 MB | 4.7 MB | 19 MB | 28 MB | 27 MB |
-| Pages made with the mouse | no | no | no | yes | yes | yes |
-| An area for administrators | no | yes | no | yes | yes | yes |
-| The hard part of its DevOps | you write what others bring | few surprises | many settings with defaults that you have to know | settings live in the database, so they have to be exported | Joomla is no package, and nor are its extensions | settings live in the database, with no tool to export them |
+| | lamp | django | laravel | drupal | joomla | wordpress | moodle |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Language | PHP 8.5 | Python 3.13 | PHP 8.5 | PHP 8.5 | PHP 8.5 | PHP 8.5 | PHP 8.5 |
+| Database | MariaDB | PostgreSQL | MariaDB | MariaDB | MariaDB | MariaDB | MariaDB |
+| Your code, in lines | 220 | 250 | 220 | 260 | 380 | 280 | 410 |
+| Packages in production | 0 | 7 | 74 | 67 | Joomla itself | 46 | 59, in Moodle's own lock |
+| The archive | 28 KB | 15 MB | 4.7 MB | 19 MB | 28 MB | 27 MB | 100 MB |
+| Pages made with the mouse | no | no | no | yes | yes | yes | yes |
+| An area for administrators | no | yes | no | yes | yes | yes | yes |
+| The hard part of its DevOps | you write what others bring | few surprises | many settings with defaults that you have to know | settings live in the database, so they have to be exported | Joomla is no package, and nor are its extensions | settings live in the database, with no tool to export them | a big package with packages that you can't upgrade yourself; settings live in the database |
 
 - **lamp**: to learn what the others do for you. Few people should write their login themselves.
 - **django**, **laravel**: for an application of your own, with logins, forms and rules.
 - **drupal**, **joomla**, **wordpress**: for people who write texts and not code. Drupal keeps
   settings as files that go through review; WordPress has more themes and plugins, and more
   people know it.
+- **moodle**: for courses, with logins of students and teachers, quizzes and grades. A guestbook
+  is the smallest plugin it has, and the most of it stays unused here.
 
 ## On a real server
 

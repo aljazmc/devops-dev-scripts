@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<ruleset name="project">
+    <file>bin</file>
+    <file>config.php</file>
+    <file>guestbook</file>
+    <file>tests</file>
+    <arg name="extensions" value="php"/>
+    <!-- the plugin follows the rules of Moodle, so it could go to moodle.org/plugins as it is -->
+    <rule ref="moodle">
+        <include-pattern>guestbook/*</include-pattern>
+    </rule>
+    <rule ref="PSR12">
+        <exclude-pattern>guestbook/*</exclude-pattern>
+    </rule>
+    <!-- config.php has to set up Moodle -->
+    <rule ref="PSR1.Files.SideEffects">
+        <exclude-pattern>config.php</exclude-pattern>
+    </rule>
+</ruleset>

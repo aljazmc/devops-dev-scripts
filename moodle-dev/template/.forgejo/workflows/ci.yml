@@ -1,0 +1,58 @@
+## Checks every change, and deploys main to the website. The same commands run on your
+## side with ./project.sh check.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+## a newer push makes the run of the older one pointless
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ## the downloads of Composer, npm and pip, kept for the next jobs in the volume /ci
+  XDG_CACHE_HOME: /ci/packages
+  npm_config_cache: /ci/packages/npm
+
+jobs:
+  lint:
+    runs-on: toolbox
+    steps:
+      - run: checkout --history
+      - run: ci/lint.sh
+      - name: Check the commit messages
+        if: github.event_name == 'pull_request'
+        run: ci/commits.sh "${{ github.event.pull_request.base.sha }}"
+
+  test:
+    needs: lint
+    runs-on: toolbox
+    steps:
+      - run: checkout
+      - run: ci/build.sh test
+
+  ## packs the website once. What is tested here is what deploy gets, bit for bit.
+  release:
+    needs: lint
+    runs-on: toolbox
+    steps:
+      - run: checkout
+      - run: ci/build.sh release
+      - run: ci/store.sh put site build
+
+  deploy:
+    needs: [test, release]
+    if: github.ref == 'refs/heads/main'
+    runs-on: toolbox
+    container:
+      image: moodle-dev/toolbox
+      volumes:
+        - moodle-dev_site:/site
+    steps:
+      - run: checkout
+      - run: ci/store.sh get build site
+      - run: ci/deploy.sh build/site.tar.gz /site

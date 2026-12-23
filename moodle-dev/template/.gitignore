@@ -1,0 +1,9 @@
+## Moodle itself, its data on your side, packages, and what the CI makes
+/.cache/
+/.phpunit.cache/
+/.ruff_cache/
+/build/
+/moodle/
+/moodledata/
+/tmp.*/
+/vendor/

@@ -1,0 +1,57 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_guestbook/guestbook
+
+    The form and the messages under it. Every {{value}} is escaped, so a message stays text.
+
+    Example context (json):
+    {
+        "action": "https://example.com/local/guestbook/index.php",
+        "sesskey": "abc",
+        "author": "Ana",
+        "message": "",
+        "problem": "Please write a name and a message.",
+        "longestname": 50,
+        "longestmessage": 280,
+        "messages": [{"name": "Žiga", "message": "Hello", "time": "Wednesday, 23 December 2026, 2:22 PM"}],
+        "deployedfrom": "Deployed from 1a2b3c4 Write a guestbook"
+    }
+}}
+<div class="local_guestbook">
+    <h2>{{#str}} pluginname, local_guestbook {{/str}}</h2>
+    <form method="post" action="{{action}}">
+        {{#problem}}
+            <p role="alert">{{problem}}</p>
+        {{/problem}}
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <label>{{#str}} name, local_guestbook {{/str}}
+            <input name="author" maxlength="{{longestname}}" required value="{{author}}">
+        </label>
+        <label>{{#str}} message, local_guestbook {{/str}}
+            <textarea name="message" maxlength="{{longestmessage}}" required>{{message}}</textarea>
+        </label>
+        <button class="btn btn-primary">{{#str}} send, local_guestbook {{/str}}</button>
+    </form>
+    {{#messages}}
+        <article>
+            <p>{{message}}</p>
+            <footer>{{name}}, <time>{{time}}</time></footer>
+        </article>
+    {{/messages}}
+    <footer>{{deployedfrom}}</footer>
+</div>

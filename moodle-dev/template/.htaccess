@@ -1,0 +1,3 @@
+## moodle/public/.htaccess is a link to this file. Moodle refuses to install with less, as a form of its
+## settings has more fields than PHP takes otherwise.
+php_value max_input_vars 5000
